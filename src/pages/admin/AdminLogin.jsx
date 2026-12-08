@@ -31,8 +31,17 @@ function mapFirebaseAuthError(code) {
       return "Ce compte administrateur a été désactivé.";
     case "auth/network-request-failed":
       return "Erreur réseau. Vérifiez votre connexion internet et réessayez.";
+    case "auth/unauthorized-domain":
+      return "Domaine non autorisé dans Firebase. Ajoutez ce domaine dans Firebase Authentication → Settings → Authorized domains.";
+    case "auth/operation-not-allowed":
+      return "La connexion par Email/Mot de passe n'est pas activée dans Firebase Authentication.";
+    case "auth/invalid-api-key":
+    case "auth/api-key-not-valid.-please-pass-a-valid-api-key.":
+      return "Clé API Firebase invalide. Vérifiez VITE_FIREBASE_API_KEY dans les variables d'environnement Netlify.";
     default:
-      return "Impossible de vous connecter pour le moment. Veuillez réessayer.";
+      return code
+        ? `Impossible de vous connecter (${code}).`
+        : "Impossible de vous connecter pour le moment. Veuillez réessayer.";
   }
 }
 
