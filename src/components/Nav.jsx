@@ -100,9 +100,34 @@ const Navbar = () => {
   // Cursor effect state
   const [isHovered, setIsHovered] = useState(false);
   const [isModalOpen, setIsModalOpen] = useState(false);
+  const [isContactActive, setIsContactActive] = useState(false);
 
   // Layout State
   const isHome = location.pathname === '/';
+  const isAbout = location.pathname === '/about';
+  const isHomeActive = isHome && !isContactActive;
+  const isAboutActive = isAbout && !isContactActive;
+
+  // --- DETECT CONTACT SECTION IN VIEWPORT (MOBILE BOTTOM NAV) ---
+  useEffect(() => {
+    setIsContactActive(false);
+
+    const contactEl = document.getElementById('contact');
+    if (!contactEl) return;
+
+    const observer = new IntersectionObserver(
+      (entries) => {
+        const entry = entries[0];
+        if (entry) {
+          setIsContactActive(entry.isIntersecting);
+        }
+      },
+      { threshold: 0.25 }
+    );
+
+    observer.observe(contactEl);
+    return () => observer.disconnect();
+  }, [location.pathname]);
 
   // --- CURSOR LOGIC ---
   useEffect(() => {
@@ -330,35 +355,45 @@ const Navbar = () => {
           {/* Home Icon */}
           <Link
             to="/"
-            className={`flex flex-col items-center justify-center w-16 h-full transition-colors ${isHome ? 'text-white' : 'text-gray-500'}`}
+            onClick={() => {
+              setIsContactActive(false);
+              if (isHome) {
+                window.scrollTo({ top: 0, behavior: 'smooth' });
+              }
+            }}
+            className={`flex flex-col items-center justify-center w-16 h-full transition-colors ${isHomeActive ? 'text-white' : 'text-gray-500'}`}
           >
-            <Home strokeWidth={isHome ? 2.5 : 1.5} size={24} />
+            <Home strokeWidth={isHomeActive ? 2.5 : 1.5} size={24} />
           </Link>
 
           {/* About Icon */}
           <Link
             to="/about"
-            className={`flex flex-col items-center justify-center w-16 h-full transition-colors ${location.pathname === '/about' ? 'text-white' : 'text-gray-500'}`}
+            onClick={() => {
+              setIsContactActive(false);
+              if (isAbout) {
+                window.scrollTo({ top: 0, behavior: 'smooth' });
+              }
+            }}
+            className={`flex flex-col items-center justify-center w-16 h-full transition-colors ${isAboutActive ? 'text-white' : 'text-gray-500'}`}
           >
-            <User strokeWidth={location.pathname === '/about' ? 2.5 : 1.5} size={24} />
+            <User strokeWidth={isAboutActive ? 2.5 : 1.5} size={24} />
           </Link>
 
-          {/* Contact Icon (Link to modal or scroll) - Let's make it trigger modal if desired, or keep as scroll. 
-              The user asked for a floating button for the modal. 
-              Let's keep this as scroll for now to match the "Mail" icon semantics of "Contact Section".
-          */}
+          {/* Contact Icon */}
           <a
             href="#contact"
             onClick={(e) => {
               e.preventDefault();
+              setIsContactActive(true);
               document.getElementById('contact')?.scrollIntoView({
                 behavior: 'smooth',
                 block: 'start'
               });
             }}
-            className="flex flex-col items-center justify-center w-16 h-full text-gray-500 hover:text-white transition-colors"
+            className={`flex flex-col items-center justify-center w-16 h-full transition-colors ${isContactActive ? 'text-white' : 'text-gray-500 hover:text-white'}`}
           >
-            <Mail strokeWidth={1.5} size={24} />
+            <Mail strokeWidth={isContactActive ? 2.5 : 1.5} size={24} />
           </a>
         </div>
       </nav>
