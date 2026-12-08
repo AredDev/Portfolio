@@ -2,6 +2,8 @@ import React, { useEffect } from 'react';
 import ScrollReveal from 'scrollreveal';
 import photo from '../images/photo.png';
 import { useLanguage } from './LanguageContext';
+import { usePortfolioData } from '../hooks/usePortfolioData';
+import { DEFAULT_PROFILE } from '../data/defaultPortfolioData';
 
 const translations = {
   FR: {
@@ -21,6 +23,8 @@ const translations = {
 const AboutHero = () => {
     const { language } = useLanguage();
     const t = translations[language];
+    const { profile } = usePortfolioData();
+    const calendlyHref = profile?.calendly || DEFAULT_PROFILE.calendly;
 
     useEffect(() => {
         const sr = ScrollReveal({
@@ -85,7 +89,7 @@ const AboutHero = () => {
 
                 {/* Centre - Bouton avec image */}
                 <a
-                    href="https://calendly.com/derasosialy/new-meeting"
+                    href={calendlyHref}
                     target="_blank"
                     rel="noopener noreferrer"
                     className='button-centre inline-flex items-center gap-3 sm:gap-4 bg-mocha dark:bg-gray-700 text-white pl-1 pr-4 sm:pr-6 md:pr-8 py-1 rounded-full font-medium bg-black hover:bg-gray-900 dark:hover:bg-gray-600 transition-colors cursor-pointer w-full md:w-auto justify-start'

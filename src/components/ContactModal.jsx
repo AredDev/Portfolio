@@ -1,6 +1,8 @@
 import { Mail, Phone, X, CheckCircle, Clock, ShieldCheck, Github, Download, Calendar } from "lucide-react";
 import myPhoto from "../images/dera-mobile.webp";
 import { useLanguage } from "./LanguageContext";
+import { usePortfolioData } from "../hooks/usePortfolioData";
+import { DEFAULT_PROFILE } from "../data/defaultPortfolioData";
 
 const translations = {
   FR: {
@@ -40,6 +42,16 @@ const translations = {
 const ContactModal = ({ isOpen, onClose }) => {
     const { language } = useLanguage();
     const t = translations[language];
+    const { profile } = usePortfolioData();
+
+    const phoneHref = `tel:${(profile?.phone || DEFAULT_PROFILE.phone).replace(/\s+/g, "")}`;
+    const emailHref = `mailto:${profile?.email || DEFAULT_PROFILE.email}`;
+    const calendlyHref = profile?.calendly || DEFAULT_PROFILE.calendly;
+    const githubHref = profile?.github ?? DEFAULT_PROFILE.github;
+    const introText =
+        language === "EN"
+            ? profile?.bioEn || t.intro
+            : profile?.bioFr || t.intro;
 
     if (!isOpen) return null;
 
@@ -91,7 +103,7 @@ const ContactModal = ({ isOpen, onClose }) => {
                         </div>
 
                         <p className="text-gray-500 text-sm leading-relaxed mb-8 px-4">
-                            {t.intro}
+                            {introText}
                         </p>
                     </div>
 
@@ -104,7 +116,7 @@ const ContactModal = ({ isOpen, onClose }) => {
                         <div className="space-y-4">
                             {/* Calendly */}
                             <a
-                                href="https://calendly.com/derasosialy/new-meeting"
+                                href={calendlyHref}
                                 target="_blank"
                                 rel="noopener noreferrer"
                                 className="flex items-center gap-4 p-4 bg-white border border-[#FF4D00]/20 rounded-xl shadow-[0_2px_8px_rgba(0,0,0,0.04)] hover:shadow-md hover:border-[#FF4D00]/40 transition-all group"
@@ -125,7 +137,7 @@ const ContactModal = ({ isOpen, onClose }) => {
 
                             {/* WhatsApp */}
                             <a
-                                href="tel:+261341712742"
+                                href={phoneHref}
                                 target="_blank"
                                 rel="noopener noreferrer"
                                 className="flex items-center gap-4 p-4 bg-white border border-green-200 rounded-xl shadow-[0_2px_8px_rgba(0,0,0,0.04)] hover:shadow-md hover:border-green-300 transition-all group"
@@ -146,7 +158,7 @@ const ContactModal = ({ isOpen, onClose }) => {
 
                             {/* Email */}
                             <a
-                                href="mailto:derasosialy@gmail.com"
+                                href={emailHref}
                                 className="flex items-center gap-4 p-4 bg-white border border-[#FF4D00]/20 rounded-xl shadow-[0_2px_8px_rgba(0,0,0,0.04)] hover:shadow-md hover:border-[#FF4D00]/40 transition-all group"
                             >
                                 <div className="w-10 h-10 rounded-full bg-[#FF4D00] text-white flex items-center justify-center shrink-0 shadow-lg shadow-[#FF4D00]/20">
@@ -164,8 +176,9 @@ const ContactModal = ({ isOpen, onClose }) => {
                             </a>
 
                             {/* GitHub */}
+                            {githubHref && (
                             <a
-                                href="https://github.com/dera"
+                                href={githubHref}
                                 target="_blank"
                                 rel="noopener noreferrer"
                                 className="flex items-center gap-4 p-4 bg-white border border-gray-200 rounded-xl shadow-[0_2px_8px_rgba(0,0,0,0.04)] hover:shadow-md hover:border-gray-400 transition-all group"
@@ -183,6 +196,7 @@ const ContactModal = ({ isOpen, onClose }) => {
                                     </svg>
                                 </div>
                             </a>
+                            )}
 
                             {/* Download CV */}
                             <a

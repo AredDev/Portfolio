@@ -2,6 +2,7 @@ import React, { useState, useEffect } from 'react';
 import photo from '../images/eni.jpg';
 import profile from '../images/4.webp';
 import { useLanguage } from './LanguageContext';
+import { usePortfolioData } from '../hooks/usePortfolioData';
 
 const translations = {
   FR: {
@@ -31,6 +32,7 @@ const translations = {
 const AcademicJourney = () => {
     const { language } = useLanguage();
     const t = translations[language];
+    const { academic: firebaseAcademic } = usePortfolioData();
     const [scrollProgress, setScrollProgress] = useState(0);
 
     useEffect(() => {
@@ -64,11 +66,23 @@ const AcademicJourney = () => {
         '2021 - 2022'
     ];
 
-    const academicData = years.map((year, index) => ({
-        year,
-        degree: t.degrees[index],
-        institution: t.institution
-    }));
+    const academicData =
+        Array.isArray(firebaseAcademic) && firebaseAcademic.length > 0
+            ? firebaseAcademic.map((item) => ({
+                  year: item.year,
+                  degree: language === 'EN' ? item.degreeEn || item.degreeFr : item.degreeFr,
+                  institution:
+                      language === 'EN'
+                          ? item.institutionEn || item.institutionFr || t.institution
+                          : item.institutionFr || t.institution,
+              }))
+            : years.map((year, index) => ({
+                  year,
+                  degree: t.degrees[index],
+                  institution: t.institution,
+              }));
+
+    const displayedInstitution = academicData[0]?.institution || t.institution;
 
     return (
         <>
@@ -113,7 +127,7 @@ const AcademicJourney = () => {
                     {/* Badge institution */}
                     <div className="mt-6 inline-block">
                         <div className="bg-green-700 text-white px-6 py-3 rounded-full text-xs font-semibold">
-                            {t.institution}
+                            {displayedInstitution}
                         </div>
                     </div>
                 </div>
@@ -236,7 +250,7 @@ const AcademicJourney = () => {
                                     }}
                                 >
                                     <div className="bg-green-700 text-white px-6 py-3 rounded-full text-xs md:text-sm font-semibold">
-                                        {t.institution}
+                                        {displayedInstitution}
                                     </div>
                                 </div>
                             </div>

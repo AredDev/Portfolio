@@ -1,4 +1,4 @@
-import React, { useRef, useEffect, useState } from "react";
+import React, { useRef, useEffect, useState, useMemo } from "react";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import {
@@ -38,6 +38,12 @@ import {
 import { database } from "../firebase";
 import { ref, onValue, runTransaction } from "firebase/database";
 import { useLanguage } from "./LanguageContext";
+import { usePortfolioData } from "../hooks/usePortfolioData";
+import {
+  resolveProjectImage,
+  resolveGalleryImage,
+  resolveLocalImage,
+} from "../data/defaultPortfolioData";
 
 import sary1 from "../images/sirius.webp";
 import sary2 from "../images/pro.jpg";
@@ -92,12 +98,74 @@ const Card = ({ children, className, onClick }) => (
 );
 
 
-// TechBadge avec react-icons
-const TechBadge = ({ Icon }) => (
-  <div className="w-8 h-8 md:w-12 md:h-12 bg-white rounded-full flex items-center justify-center p-1.5 md:p-2 shadow-sm">
-    <Icon className="w-full h-full" />
-  </div>
-);
+// TechBadge avec react-icons (avec fallback textuel si une technologie n'a pas d'icône)
+const TECH_ICON_MAP = {
+  react: { Icon: FaReact, color: "#61DAFB" },
+  reactjs: { Icon: FaReact, color: "#61DAFB" },
+  "react native": { Icon: FaReact, color: "#61DAFB" },
+  nextjs: { Icon: SiNextdotjs, color: "#000000" },
+  "next.js": { Icon: SiNextdotjs, color: "#000000" },
+  nodejs: { Icon: FaNodeJs, color: "#339933" },
+  "node.js": { Icon: FaNodeJs, color: "#339933" },
+  php: { Icon: FaPhp, color: "#777BB4" },
+  laravel: { Icon: FaLaravel, color: "#FF2D20" },
+  symfony: { Icon: FaSymfony, color: "#000000" },
+  vue: { Icon: FaVuejs, color: "#4FC08D" },
+  vuejs: { Icon: FaVuejs, color: "#4FC08D" },
+  "vue.js": { Icon: FaVuejs, color: "#4FC08D" },
+  angular: { Icon: FaAngular, color: "#DD0031" },
+  python: { Icon: FaPython, color: "#3776AB" },
+  javascript: { Icon: FaJs, color: "#F7DF1E" },
+  js: { Icon: FaJs, color: "#F7DF1E" },
+  css: { Icon: FaCss3Alt, color: "#1572B6" },
+  tailwind: { Icon: SiTailwindcss, color: "#06B6D4" },
+  tailwindcss: { Icon: SiTailwindcss, color: "#06B6D4" },
+  "tailwind css": { Icon: SiTailwindcss, color: "#06B6D4" },
+  nestjs: { Icon: SiNestjs, color: "#E0234E" },
+  nest: { Icon: SiNestjs, color: "#E0234E" },
+  typescript: { Icon: SiTypescript, color: "#3178C6" },
+  ts: { Icon: SiTypescript, color: "#3178C6" },
+  stripe: { Icon: SiStripe, color: "#635BFF" },
+  mongodb: { Icon: SiMongodb, color: "#47A248" },
+  postgresql: { Icon: SiPostgresql, color: "#4169E1" },
+  postgres: { Icon: SiPostgresql, color: "#4169E1" },
+  firebase: { Icon: SiFirebase, color: "#FFCA28" },
+  flutter: { Icon: SiFlutter, color: "#02569B" },
+  dart: { Icon: SiDart, color: "#0175C2" },
+  mysql: { Icon: SiMysql, color: "#4479A1" },
+  prisma: { Icon: SiPrisma, color: "#2D3748" },
+  graphql: { Icon: SiGraphql, color: "#E10098" },
+  redis: { Icon: SiRedis, color: "#DC382D" },
+  svelte: { Icon: SiSvelte, color: "#FF3E00" },
+  supabase: { Icon: SiSupabase, color: "#3ECF8E" },
+  express: { Icon: SiExpress, color: "#000000" },
+  expressjs: { Icon: SiExpress, color: "#000000" },
+  database: { Icon: FaDatabase, color: "#4B5563" },
+};
+
+function resolveTechEntry(techName) {
+  const key = String(techName || "").trim().toLowerCase();
+  const match = TECH_ICON_MAP[key];
+  if (match) {
+    return { Icon: match.Icon, color: match.color, label: techName };
+  }
+  return { Icon: null, color: "#111827", label: techName };
+}
+
+const TechBadge = ({ Icon: IconComponent, color, label }) => {
+  if (!IconComponent) {
+    return (
+      <div className="h-8 md:h-12 px-2.5 md:px-3 bg-white rounded-full flex items-center justify-center shadow-sm text-[10px] md:text-xs font-semibold text-gray-800 whitespace-nowrap">
+        {label}
+      </div>
+    );
+  }
+  return (
+    <div className="w-8 h-8 md:w-12 md:h-12 bg-white rounded-full flex items-center justify-center p-1.5 md:p-2 shadow-sm">
+      <IconComponent className="w-full h-full" style={{ color }} />
+    </div>
+  );
+};
 
 // === Données projets avec react-icons === 
 const projects = [
@@ -350,8 +418,73 @@ const textTranslations = {
 const Projet = () => {
   const { language } = useLanguage();
   const t = textTranslations[language];
+  const { projects: firebaseProjects } = usePortfolioData();
   const scrollRef = useRef();
   const pinSection = useRef();
+
+  const visibleProjects = useMemo(() => {
+    const source =
+      Array.isArray(firebaseProjects) && firebaseProjects.length > 0
+        ? firebaseProjects
+        : projects;
+
+    return source
+      .filter((p) => p && p.visible !== false)
+      .sort((a, b) => (a.order ?? 0) - (b.order ?? 0))
+      .map((p) => {
+        const legacyMatch = projects.find((lp) => String(lp.id) === String(p.id));
+        const name =
+          language === "EN"
+            ? p.nameEn || p.nameFr || p.name || ""
+            : p.nameFr || p.name || "";
+        const category =
+          language === "EN"
+            ? p.categoryEn || t[p.categoryFr || p.category] || p.categoryFr || p.category || ""
+            : p.categoryFr || p.category || "";
+        const role =
+          language === "EN"
+            ? p.roleEn || t[p.roleFr || p.role] || p.roleFr || p.role || ""
+            : p.roleFr || p.role || "";
+        const description =
+          language === "EN"
+            ? p.descriptionEn || p.descriptionFr || ""
+            : p.descriptionFr || p.descriptionEn || "";
+        const link = p.demoUrl || p.link || null;
+        const fallbackLocal =
+          resolveLocalImage(p.localImageKey) || legacyMatch?.image || placeholderImg;
+        const image = resolveProjectImage(p) || fallbackLocal;
+
+        const techIcons = Array.isArray(p.technologies)
+          ? p.technologies.map(resolveTechEntry)
+          : Array.isArray(p.techIcons)
+          ? p.techIcons.map(({ Icon, color }) => ({ Icon, color, label: "" }))
+          : [];
+
+        const gallery =
+          Array.isArray(p.gallery) && p.gallery.length > 0
+            ? p.gallery.map((g) => ({
+                src: resolveGalleryImage(g),
+                title:
+                  language === "EN"
+                    ? g.titleEn || g.titleFr || g.title || ""
+                    : g.titleFr || g.title || "",
+              }))
+            : null;
+
+        return {
+          ...p,
+          name,
+          category,
+          role,
+          description,
+          link,
+          image,
+          fallbackLocal,
+          techIcons,
+          gallery,
+        };
+      });
+  }, [firebaseProjects, language, t]);
 
   const [likes, setLikes] = useState({});
   const [likedProjects, setLikedProjects] = useState([]);
@@ -476,7 +609,7 @@ const Projet = () => {
       gsap.killTweensOf(scrollElem);
       window.removeEventListener("resize", updateAnimation);
     };
-  }, []);
+  }, [visibleProjects.length]);
 
   return (
     <div className="w-full mb-10 bg-white" ref={pinSection}>
@@ -500,7 +633,7 @@ const Projet = () => {
           ref={scrollRef}
           style={{ willChange: "transform" }}
         >
-          {projects.map((project) => (
+          {visibleProjects.map((project) => (
             <Card 
               key={project.id} 
               className={`project-card group relative overflow-hidden ${(project.link || project.gallery) ? 'cursor-pointer' : ''}`}
@@ -522,10 +655,12 @@ const Projet = () => {
                 {/* Badges Technologies */}
                 <div className="flex gap-2 justify-between">
                   <div className="flex gap-2 flex-wrap">
-                    {project.techIcons.map(({ Icon, color }, index) => (
+                    {project.techIcons.map(({ Icon, color, label }, index) => (
                       <TechBadge
                         key={index}
-                        Icon={(props) => <Icon {...props} style={{ color }} />}
+                        Icon={Icon}
+                        color={color}
+                        label={label}
                       />
                     ))}
                   </div>
@@ -540,12 +675,17 @@ const Projet = () => {
                   <img
                     src={project.image}
                     alt={project.name}
+                    onError={(e) => {
+                      if (project.fallbackLocal && e.currentTarget.src !== project.fallbackLocal) {
+                        e.currentTarget.src = project.fallbackLocal;
+                      }
+                    }}
                     className="absolute inset-0 w-full h-full object-cover transition-all duration-500 group-hover/image:scale-110 group-hover/image:brightness-110"
                   />
-                  {project.status === "En attente" && (
+                  {project.status && (
                     <div className="absolute inset-0 bg-black/40 flex items-center justify-center backdrop-blur-[2px]">
                       <span className="bg-[#FF4D00] text-white px-6 py-2 rounded-full font-bold text-base md:text-lg transform -rotate-12 shadow-xl border-2 border-white/30 whitespace-nowrap">
-                        {t["En attente"]}
+                        {t[project.status] || project.status}
                       </span>
                     </div>
                   )}
@@ -670,12 +810,18 @@ const Projet = () => {
 
               {/* Header section */}
               <div className="p-6 md:p-8 border-b border-gray-150 shrink-0 pr-16 bg-gray-50/50">
-                <div className="flex gap-2 mb-3">
-                  {selectedProject.techIcons.map(({ Icon, color }, index) => (
-                    <div key={index} className="w-8 h-8 bg-white rounded-full flex items-center justify-center p-1.5 shadow-sm border border-gray-100">
-                      <Icon className="w-full h-full" style={{ color }} />
-                    </div>
-                  ))}
+                <div className="flex gap-2 mb-3 flex-wrap">
+                  {selectedProject.techIcons.map(({ Icon: IconComp, color, label }, index) =>
+                    IconComp ? (
+                      <div key={index} className="w-8 h-8 bg-white rounded-full flex items-center justify-center p-1.5 shadow-sm border border-gray-100">
+                        <IconComp className="w-full h-full" style={{ color }} />
+                      </div>
+                    ) : (
+                      <span key={index} className="px-2.5 py-1 bg-white rounded-full text-xs font-semibold text-gray-800 shadow-sm border border-gray-100">
+                        {label}
+                      </span>
+                    )
+                  )}
                 </div>
                 <h2 className="text-2xl md:text-3xl font-extrabold tracking-tight text-gray-900">{selectedProject.name}</h2>
                 <div className="flex items-center gap-4 mt-2 text-sm text-gray-500">
@@ -687,8 +833,24 @@ const Projet = () => {
 
               {/* Scrollable Document Content */}
               <div className="flex-1 overflow-y-auto p-6 md:p-8 scrollbar-thin scrollbar-thumb-gray-200">
-                
-                {/* Custom Documentation Admin Interactive Component */}
+                {selectedProject.id !== 10 && selectedProject.id !== 12 ? (
+                  <div className="space-y-4">
+                    <p className="text-sm md:text-base text-gray-700 leading-relaxed whitespace-pre-line">
+                      {selectedProject.description || selectedProject.category}
+                    </p>
+                    {selectedProject.githubUrl && (
+                      <a
+                        href={selectedProject.githubUrl}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-black text-white text-xs font-semibold hover:bg-[#FF4D00] transition-colors cursor-pointer pointer-events-auto"
+                      >
+                        GitHub
+                      </a>
+                    )}
+                  </div>
+                ) : (
+                /* Custom Documentation Admin Interactive Component */
                 <div>
                   
                   {/* Tabs bar */}
@@ -1236,6 +1398,7 @@ const Projet = () => {
                   )}
 
                 </div>
+                )}
 
               </div>
 

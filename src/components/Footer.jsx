@@ -1,10 +1,11 @@
-import React, { useEffect, useState } from "react";
-import { initializeApp } from "firebase/app";
-import { getDatabase, ref, onValue, runTransaction } from "firebase/database";
-import { FiGithub, FiFacebook } from "react-icons/fi";
-import { useNavigate, useLocation, Link } from "react-router-dom";
+import React, { useEffect, useRef, useState } from "react";
+import { FiGithub, FiFacebook, FiLinkedin } from "react-icons/fi";
+import { useLocation, Link } from "react-router-dom";
 import ScrollReveal from "scrollreveal";
 import { useLanguage } from "./LanguageContext";
+import { usePortfolioData } from "../hooks/usePortfolioData";
+import { DEFAULT_PROFILE } from "../data/defaultPortfolioData";
+import { subscribeVisits, incrementVisit } from "../services/portfolioService";
 
 const translations = {
   FR: {
@@ -43,52 +44,67 @@ const translations = {
   }
 };
 
-// CONFIGURATION SÉCURISÉE VIA .env.local (VITE)
-const firebaseConfig = {
-  apiKey: import.meta.env.VITE_FIREBASE_API_KEY,
-  authDomain: import.meta.env.VITE_FIREBASE_AUTH_DOMAIN,
-  databaseURL: import.meta.env.VITE_FIREBASE_DATABASE_URL,
-  projectId: import.meta.env.VITE_FIREBASE_PROJECT_ID,
-  storageBucket: import.meta.env.VITE_FIREBASE_STORAGE_BUCKET,
-  messagingSenderId: import.meta.env.VITE_FIREBASE_MESSAGING_SENDER_ID,
-  appId: import.meta.env.VITE_FIREBASE_APP_ID,
-  measurementId: import.meta.env.VITE_FIREBASE_MEASUREMENT_ID,
-};
-
-// Initialisation Firebase (avec gestion d'erreur)
-let db;
-try {
-  const app = initializeApp(firebaseConfig, "footer-app");
-  db = getDatabase(app);
-} catch (error) {
-  console.error("Erreur Firebase :", error);
-}
-
 const Footer = () => {
   const { language } = useLanguage();
   const t = translations[language];
+  const { profile } = usePortfolioData();
   const [visits, setVisits] = useState("...");
   const location = useLocation();
-  const navigate = useNavigate();
+  const hasCountedRef = useRef(false);
+
+  const phoneDisplay = profile?.phone || DEFAULT_PROFILE.phone;
+  const phoneHref = `tel:${phoneDisplay.replace(/\s+/g, "")}`;
+  const emailDisplay = profile?.email || DEFAULT_PROFILE.email;
+  const calendlyUrl = profile?.calendly || DEFAULT_PROFILE.calendly;
+  const githubUrl = profile?.github ?? DEFAULT_PROFILE.github;
+  const facebookUrl = profile?.facebook ?? DEFAULT_PROFILE.facebook;
+  const linkedinUrl = profile?.linkedin ?? "";
+
+  const isCustomSloganFr =
+    profile?.sloganFr && profile.sloganFr.trim() !== DEFAULT_PROFILE.sloganFr.trim();
+  const isCustomSloganEn =
+    profile?.sloganEn && profile.sloganEn.trim() !== DEFAULT_PROFILE.sloganEn.trim();
+  const renderedSlogan =
+    language === "EN"
+      ? isCustomSloganEn
+        ? profile.sloganEn
+        : t.slogan
+      : isCustomSloganFr
+      ? profile.sloganFr
+      : t.slogan;
+
+  const currentYear = new Date().getFullYear();
+  const copyrightBase = profile?.copyrightText || DEFAULT_PROFILE.copyrightText;
+  const copyrightLabel =
+    profile?.dynamicCopyrightYear !== false
+      ? `© ${copyrightBase} ${currentYear}`
+      : `© ${copyrightBase}`;
 
   useEffect(() => {
-    if (!db) return;
-
-    const visitsRef = ref(db, "visits");
     const now = Date.now();
     const lastVisit = localStorage.getItem("lastVisitTime");
 
-    // Incrémente 1 fois par jour
-    if (!lastVisit || now - parseInt(lastVisit) > 86400000) {
-      runTransaction(visitsRef, (current) => (current || 0) + 1).then(() => {
-        localStorage.setItem("lastVisitTime", now.toString());
-      });
+    // Incrémente 1 fois par période de 24h (protégé contre double exécution StrictMode)
+    if (!hasCountedRef.current && (!lastVisit || now - parseInt(lastVisit, 10) > 86400000)) {
+      hasCountedRef.current = true;
+      incrementVisit()
+        .then(() => {
+          localStorage.setItem("lastVisitTime", now.toString());
+        })
+        .catch((error) => {
+          console.error("Erreur lors de l'incrémentation des visites :", error);
+        });
     }
 
-    // Mise à jour en temps réel
-    const unsubscribe = onValue(visitsRef, (snapshot) => {
-      setVisits(snapshot.val() || 0);
-    });
+    // Mise à jour en temps réel via l'instance Firebase centralisée
+    const unsubscribe = subscribeVisits(
+      (data) => {
+        setVisits(data?.total ?? 0);
+      },
+      (error) => {
+        console.error("Erreur lecture compteur visites :", error);
+      }
+    );
 
     // ScrollReveal animations
     const sr = ScrollReveal({
@@ -150,30 +166,30 @@ const Footer = () => {
       {/* Slogan */}
       <div className="mb-8 md:mb-28 footer-slogan">
         <h1 className="text-3xl lg:text-5xl font-bold leading-tight text-left md:text-center">
-          {t.slogan}
+          {renderedSlogan}
         </h1>
       </div>
 
       {/* Contacts Mobile */}
       <div className="flex flex-col gap-4 mb-8 md:hidden footer-contact">
         <a
-          href="tel:+261341712742"
+          href={phoneHref}
           className="inline-flex items-center gap-3 border border-white rounded-full px-6 py-3 hover:bg-white hover:text-black transition-colors duration-300 w-full"
         >
           <span className="text-xl">•</span>
-          <span className="text-xs font-medium">+261 34 17 127 42</span>
+          <span className="text-xs font-medium">{phoneDisplay}</span>
         </a>
 
         <a
-          href="mailto:derasosialy@gmail.com"
+          href={`mailto:${emailDisplay}`}
           className="inline-flex items-center gap-3 border border-white rounded-full px-6 py-3 hover:bg-white hover:text-black transition-colors duration-300 w-full"
         >
           <span className="text-xl">•</span>
-          <span className="text-xs font-medium">@DERASOSIALY@GMAIL.COM</span>
+          <span className="text-xs font-medium">@{emailDisplay.toUpperCase()}</span>
         </a>
 
         <a
-          href="https://calendly.com/derasosialy/new-meeting"
+          href={calendlyUrl}
           target="_blank"
           rel="noopener noreferrer"
           className="inline-flex items-center gap-3 border border-orange-500 rounded-full px-6 py-3 hover:bg-orange-500 hover:text-white transition-colors duration-300 w-full bg-orange-500/10"
@@ -192,23 +208,23 @@ const Footer = () => {
 
         <div className="hidden md:flex flex-row gap-4">
           <a
-            href="tel:+261341712742"
+            href={phoneHref}
             className="inline-flex items-center gap-3 border border-white rounded-full px-6 py-3 hover:bg-white hover:text-black transition-colors duration-300"
           >
             <span className="text-xl">•</span>
-            <span className="text-xs font-medium">+261 34 17 127 42</span>
+            <span className="text-xs font-medium">{phoneDisplay}</span>
           </a>
 
           <a
-            href="mailto:derasosialy@gmail.com"
+            href={`mailto:${emailDisplay}`}
             className="inline-flex items-center gap-3 border border-white rounded-full px-6 py-3 hover:bg-white hover:text-black transition-colors duration-300"
           >
             <span className="text-xl">•</span>
-            <span className="text-xs font-medium">@DERASOSIALY@GMAIL.COM</span>
+            <span className="text-xs font-medium">@{emailDisplay.toUpperCase()}</span>
           </a>
 
           <a
-            href="https://calendly.com/derasosialy/new-meeting"
+            href={calendlyUrl}
             target="_blank"
             rel="noopener noreferrer"
             className="inline-flex items-center gap-3 border border-white rounded-full px-6 py-3 hover:bg-white hover:text-black transition-colors duration-300"
@@ -223,24 +239,39 @@ const Footer = () => {
       <div className="mt-10 flex flex-col items-center gap-6 md:flex-row md:justify-between md:items-center footer-bottom">
         {/* Icônes sociales */}
         <div className="flex gap-4">
-          <a
-            href="https://github.com/Areddev"
-            target="_blank"
-            rel="noopener noreferrer"
-            className="w-10 h-10 bg-white/10 rounded-full flex items-center justify-center hover:bg-orange-500 hover:text-white transition-all duration-300"
-            aria-label="GitHub"
-          >
-            <FiGithub className="w-5 h-5" />
-          </a>
-          <a
-            href="https://www.facebook.com/dera.andriamidera"
-            target="_blank"
-            rel="noopener noreferrer"
-            className="w-10 h-10 bg-white/10 rounded-full flex items-center justify-center hover:bg-orange-500 hover:text-white transition-all duration-300"
-            aria-label="Facebook"
-          >
-            <FiFacebook className="w-5 h-5" />
-          </a>
+          {githubUrl && (
+            <a
+              href={githubUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="w-10 h-10 bg-white/10 rounded-full flex items-center justify-center hover:bg-orange-500 hover:text-white transition-all duration-300"
+              aria-label="GitHub"
+            >
+              <FiGithub className="w-5 h-5" />
+            </a>
+          )}
+          {facebookUrl && (
+            <a
+              href={facebookUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="w-10 h-10 bg-white/10 rounded-full flex items-center justify-center hover:bg-orange-500 hover:text-white transition-all duration-300"
+              aria-label="Facebook"
+            >
+              <FiFacebook className="w-5 h-5" />
+            </a>
+          )}
+          {linkedinUrl && (
+            <a
+              href={linkedinUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="w-10 h-10 bg-white/10 rounded-full flex items-center justify-center hover:bg-orange-500 hover:text-white transition-all duration-300"
+              aria-label="LinkedIn"
+            >
+              <FiLinkedin className="w-5 h-5" />
+            </a>
+          )}
         </div>
 
         {/* Compteur de visites */}
@@ -250,7 +281,7 @@ const Footer = () => {
 
         {/* Copyright */}
         <div className="text-xs md:text-sm text-gray-400 text-center md:text-right">
-          © portfolio dera 2026
+          {copyrightLabel}
         </div>
       </div>
     </footer>

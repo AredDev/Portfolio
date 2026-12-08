@@ -1,0 +1,31 @@
+{
+  "rules": {
+    "projects": {
+      ".read": true,
+      ".write": "auth != null && auth.uid === 'dIBzBE5jsSPebkpkYCNxetPwIa43'"
+    },
+    "portfolio": {
+      ".read": true,
+      ".write": "auth != null && auth.uid === 'dIBzBE5jsSPebkpkYCNxetPwIa43'"
+    },
+    "visits": {
+      ".read": true,
+      ".write": true,
+      ".validate": "newData.isNumber() && (!data.exists() || newData.val() === data.val() + 1 || (auth != null && auth.uid === 'dIBzBE5jsSPebkpkYCNxetPwIa43'))"
+    },
+    "visitsDaily": {
+      ".read": true,
+      "$date": {
+        ".write": true,
+        ".validate": "newData.isNumber() && (!data.exists() || newData.val() === data.val() + 1 || (auth != null && auth.uid === 'dIBzBE5jsSPebkpkYCNxetPwIa43'))"
+      }
+    },
+    "likes": {
+      ".read": true,
+      "$projectId": {
+        ".write": true,
+        ".validate": "newData.isNumber() && (!data.exists() || newData.val() === data.val() + 1 || (auth != null && auth.uid === 'dIBzBE5jsSPebkpkYCNxetPwIa43'))"
+      }
+    }
+  }
+}

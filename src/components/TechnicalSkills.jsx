@@ -1,6 +1,7 @@
 import React, { useEffect } from 'react';
 import ScrollReveal from 'scrollreveal';
 import { useLanguage } from './LanguageContext';
+import { usePortfolioData } from '../hooks/usePortfolioData';
 
 const translations = {
   FR: {
@@ -34,6 +35,7 @@ const translations = {
 const TechnicalSkills = () => {
     const { language } = useLanguage();
     const t = translations[language];
+    const { skills: firebaseSkills } = usePortfolioData();
 
     useEffect(() => {
         const sr = ScrollReveal({
@@ -122,6 +124,22 @@ const TechnicalSkills = () => {
         }
     ];
 
+    const resolvedSkills =
+        Array.isArray(firebaseSkills) && firebaseSkills.length > 0
+            ? firebaseSkills.map((cat) => ({
+                  id: cat.badgeLetter || (cat.categoryFr || cat.id || '?').charAt(0).toUpperCase(),
+                  categoryTitle:
+                      language === 'EN'
+                          ? cat.categoryEn || t.categories[cat.categoryFr] || cat.categoryFr
+                          : cat.categoryFr,
+                  skills: Array.isArray(cat.skills) ? cat.skills : [],
+              }))
+            : skillsData.map((cat) => ({
+                  id: cat.id,
+                  categoryTitle: t.categories[cat.categoryKey],
+                  skills: cat.skills,
+              }));
+
     return (
         <div className="bg-gray-50 py-8 sm:py-10 md:py-12 px-4 sm:px-6 md:px-8 lg:px-16">
             {/* Header Section */}
@@ -146,7 +164,7 @@ const TechnicalSkills = () => {
 
             {/* Skills Grid */}
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4 sm:gap-5 md:gap-6 mt-12 sm:mt-16 md:mt-20 lg:mt-24">
-                {skillsData.map((category, index) => (
+                {resolvedSkills.map((category, index) => (
                     <div
                         key={index}
                         className="skill-card bg-[#F1F1F1] rounded-2xl px-5 sm:px-6 pt-5 sm:pt-6 pb-6 sm:pb-7 md:pb-8 border border-gray-100 "
@@ -159,7 +177,7 @@ const TechnicalSkills = () => {
                                 </span>
                             </div>
                             <h3 className="font-bold text-lg sm:text-xl text-gray-900">
-                                {t.categories[category.categoryKey]}
+                                {category.categoryTitle}
                             </h3>
                         </div>
 
