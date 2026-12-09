@@ -81,19 +81,47 @@ const Footer = () => {
       : `© ${copyrightBase}`;
 
   useEffect(() => {
+    const VISIT_WINDOW_MS = 24 * 60 * 60 * 1000; // 24 heures exactes par appareil
     const now = Date.now();
-    const lastVisit = localStorage.getItem("lastVisitTime");
 
-    // Incrémente 1 fois par période de 24h (protégé contre double exécution StrictMode)
-    if (!hasCountedRef.current && (!lastVisit || now - parseInt(lastVisit, 10) > 86400000)) {
+    const getCookieVisitTime = () => {
+      try {
+        const match = document.cookie.match(/(?:^|;\s*)portfolio_last_visit=(\d+)/);
+        return match ? parseInt(match[1], 10) : 0;
+      } catch {
+        return 0;
+      }
+    };
+
+    const setCookieVisitTime = (ts) => {
+      try {
+        document.cookie = `portfolio_last_visit=${ts}; max-age=86400; path=/; SameSite=Lax`;
+      } catch {
+        // ignore cookie restrictions
+      }
+    };
+
+    const localLast = parseInt(localStorage.getItem("lastVisitTime") || "0", 10) || 0;
+    const cookieLast = getCookieVisitTime();
+    const lastVisitTime = Math.max(localLast, cookieLast);
+    const shouldIncrement = !lastVisitTime || now - lastVisitTime >= VISIT_WINDOW_MS;
+
+    // Verrou synchrone AVANT la requête Firebase (évite tout double comptage si reload / multi-onglets)
+    if (!hasCountedRef.current && shouldIncrement) {
       hasCountedRef.current = true;
-      incrementVisit()
-        .then(() => {
-          localStorage.setItem("lastVisitTime", now.toString());
-        })
-        .catch((error) => {
-          console.error("Erreur lors de l'incrémentation des visites :", error);
-        });
+      localStorage.setItem("lastVisitTime", now.toString());
+      setCookieVisitTime(now);
+
+      incrementVisit().catch((error) => {
+        console.error("Erreur lors de l'incrémentation des visites :", error);
+        if (lastVisitTime > 0) {
+          localStorage.setItem("lastVisitTime", lastVisitTime.toString());
+          setCookieVisitTime(lastVisitTime);
+        } else {
+          localStorage.removeItem("lastVisitTime");
+        }
+        hasCountedRef.current = false;
+      });
     }
 
     // Mise à jour en temps réel via l'instance Firebase centralisée

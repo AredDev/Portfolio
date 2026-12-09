@@ -491,6 +491,53 @@ const Projet = () => {
   const [selectedProject, setSelectedProject] = useState(null);
   const [activeImageIndex, setActiveImageIndex] = useState(0);
   const [docTab, setDocTab] = useState('config');
+  const pendingLikesRef = useRef(new Set());
+
+  const readPersistedLikedIds = () => {
+    const merged = new Set();
+    try {
+      const localRaw = localStorage.getItem("liked_projects");
+      if (localRaw) {
+        const parsed = JSON.parse(localRaw);
+        if (Array.isArray(parsed)) {
+          parsed.forEach((id) => merged.add(String(id)));
+        }
+      }
+    } catch {
+      // ignore invalid localStorage
+    }
+    try {
+      const cookieMatch = document.cookie.match(/(?:^|;\s*)portfolio_liked_projects=([^;]+)/);
+      if (cookieMatch) {
+        const decoded = decodeURIComponent(cookieMatch[1]);
+        decoded
+          .split(",")
+          .filter(Boolean)
+          .forEach((id) => merged.add(String(id)));
+      }
+    } catch {
+      // ignore cookie read errors
+    }
+    return Array.from(merged);
+  };
+
+  const persistLikedIds = (ids) => {
+    const normalized = Array.from(new Set(ids.map((id) => String(id))));
+    try {
+      localStorage.setItem("liked_projects", JSON.stringify(normalized));
+    } catch {
+      // ignore storage quota errors
+    }
+    try {
+      const tenYearsSeconds = 10 * 365 * 24 * 60 * 60;
+      document.cookie = `portfolio_liked_projects=${encodeURIComponent(
+        normalized.join(",")
+      )}; max-age=${tenYearsSeconds}; path=/; SameSite=Lax`;
+    } catch {
+      // ignore cookie write errors
+    }
+    return normalized;
+  };
 
   useEffect(() => {
     if (selectedProject) {
@@ -510,13 +557,10 @@ const Projet = () => {
   }, []);
 
   useEffect(() => {
-    const localLikes = localStorage.getItem("liked_projects");
-    if (localLikes) {
-      try {
-        setLikedProjects(JSON.parse(localLikes));
-      } catch (e) {
-        console.error("Error parsing liked projects from localStorage", e);
-      }
+    const persisted = readPersistedLikedIds();
+    if (persisted.length > 0) {
+      setLikedProjects(persisted);
+      persistLikedIds(persisted);
     }
   }, []);
 
@@ -540,34 +584,32 @@ const Projet = () => {
       e.stopPropagation();
     }
 
-    const localLikes = localStorage.getItem("liked_projects");
-    let likedList = [];
-    if (localLikes) {
-      try {
-        likedList = JSON.parse(localLikes);
-      } catch (err) {
-        likedList = [];
-      }
-    }
+    const normalizedId = String(projectId);
+    const likedList = readPersistedLikedIds();
 
-    if (likedList.includes(projectId)) {
+    // 1 seul like définitif par visiteur et par projet (logique Facebook, sans expiration)
+    if (likedList.includes(normalizedId) || pendingLikesRef.current.has(normalizedId)) {
+      if (!likedProjects.includes(normalizedId)) {
+        setLikedProjects(likedList);
+      }
       return;
     }
 
-    const newLikedList = [...likedList, projectId];
+    pendingLikesRef.current.add(normalizedId);
+    const newLikedList = persistLikedIds([...likedList, normalizedId]);
     setLikedProjects(newLikedList);
-    localStorage.setItem("liked_projects", JSON.stringify(newLikedList));
 
-    const projectLikeRef = ref(database, `likes/${projectId}`);
+    const projectLikeRef = ref(database, `likes/${normalizedId}`);
     try {
       await runTransaction(projectLikeRef, (currentValue) => {
         return (currentValue || 0) + 1;
       });
     } catch (error) {
       console.error("Error updating like transaction", error);
-      const rolledBackList = likedList.filter((id) => id !== projectId);
+      const rolledBackList = persistLikedIds(likedList.filter((id) => id !== normalizedId));
       setLikedProjects(rolledBackList);
-      localStorage.setItem("liked_projects", JSON.stringify(rolledBackList));
+    } finally {
+      pendingLikesRef.current.delete(normalizedId);
     }
   };
 
@@ -706,21 +748,21 @@ const Projet = () => {
                     {/* Bouton de Like (pointer-events-auto pour intercepter les clics) */}
                     <button
                       onClick={(e) => handleLike(project.id, e)}
-                      disabled={likedProjects.includes(project.id)}
+                      disabled={likedProjects.includes(String(project.id))}
                       className={`pointer-events-auto flex items-center gap-2 px-3 py-1.5 rounded-full border transition-all duration-300 transform active:scale-95 z-30 flex-shrink-0 ${
-                        likedProjects.includes(project.id)
+                        likedProjects.includes(String(project.id))
                           ? "bg-orange-50 border-[#FF4D00]/20 text-[#FF4D00] cursor-default"
                           : "bg-white border-gray-200 text-gray-400 hover:text-[#FF4D00] hover:border-[#FF4D00]/30 hover:bg-orange-50/50 cursor-pointer shadow-sm"
                       } group/like`}
                     >
-                      <span className={`transition-transform duration-300 ${!likedProjects.includes(project.id) ? "group-hover/like:scale-120 group-hover/like:rotate-12" : ""}`}>
-                        {likedProjects.includes(project.id) ? (
+                      <span className={`transition-transform duration-300 ${!likedProjects.includes(String(project.id)) ? "group-hover/like:scale-120 group-hover/like:rotate-12" : ""}`}>
+                        {likedProjects.includes(String(project.id)) ? (
                           <FaHeart className="w-4 h-4 text-[#FF4D00]" />
                         ) : (
                           <FaRegHeart className="w-4 h-4" />
                         )}
                       </span>
-                      <span className={`text-xs md:text-sm font-bold ${likedProjects.includes(project.id) ? "text-gray-900" : "text-gray-500"}`}>
+                      <span className={`text-xs md:text-sm font-bold ${likedProjects.includes(String(project.id)) ? "text-gray-900" : "text-gray-500"}`}>
                         {likes[project.id] || 0}
                       </span>
                     </button>

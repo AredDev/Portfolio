@@ -82,6 +82,7 @@ const AdminDashboard = () => {
   const [activeTab, setActiveTab] = useState("stats");
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [loggingOut, setLoggingOut] = useState(false);
+  const [chartRange, setChartRange] = useState(7); // 7 | 14 jours
 
   // Firebase realtime states
   const [isConnected, setIsConnected] = useState(true);
@@ -232,16 +233,28 @@ const AdminDashboard = () => {
 
   const hiddenProjectsCount = projects.length - publishedProjectsCount;
 
-  // Données triées des visites quotidiennes (14 derniers jours enregistrés max)
+  // Données continues des N derniers jours (7j ou 14j) pour un graphique équilibré
   const dailyChartData = useMemo(() => {
-    const entries = Object.entries(mergedDailyVisits)
-      .filter(([key, val]) => /^\d{4}-\d{2}-\d{2}$/.test(key) && typeof val === "number")
-      .sort(([a], [b]) => a.localeCompare(b))
-      .slice(-14);
+    const days = [];
+    const today = new Date();
+    for (let i = chartRange - 1; i >= 0; i -= 1) {
+      const d = new Date(today.getFullYear(), today.getMonth(), today.getDate() - i);
+      const key = getLocalDateKey(d);
+      const val =
+        typeof mergedDailyVisits[key] === "number" && Number.isFinite(mergedDailyVisits[key])
+          ? mergedDailyVisits[key]
+          : 0;
+      days.push([key, val]);
+    }
 
-    const maxVal = entries.reduce((max, [, val]) => Math.max(max, val), 0);
-    return { entries, maxVal };
-  }, [mergedDailyVisits]);
+    const totalPeriod = days.reduce((sum, [, val]) => sum + val, 0);
+    const maxVal = days.reduce((max, [, val]) => Math.max(max, val), 0);
+    const avgVal = days.length > 0 ? (totalPeriod / days.length).toFixed(1) : "0";
+    const hasAnyData = totalPeriod > 0;
+    const scaleMax = Math.max(4, Math.ceil(maxVal / 2) * 2);
+
+    return { entries: days, maxVal, scaleMax, totalPeriod, avgVal, hasAnyData };
+  }, [mergedDailyVisits, chartRange]);
 
   // Projets récemment modifiés
   const recentProjects = useMemo(() => {
@@ -563,62 +576,146 @@ const AdminDashboard = () => {
               {/* Charts & Publication Status */}
               <section className="grid grid-cols-1 lg:grid-cols-3 gap-6">
                 {/* Graphique des visites quotidiennes */}
-                <div className="lg:col-span-2 bg-[#0d0d0d] border border-white/10 rounded-3xl p-6">
-                  <div className="flex items-center justify-between gap-4 mb-6">
+                <div className="lg:col-span-2 bg-[#0d0d0d] border border-white/10 rounded-3xl p-6 flex flex-col justify-between">
+                  <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6">
                     <div>
                       <h2 className="text-base font-bold flex items-center gap-2">
                         <BarChart3 className="w-4 h-4 text-[#FF4E00]" />
                         <span>Visites quotidiennes</span>
                       </h2>
                       <p className="text-xs text-neutral-500 mt-1">
-                        Historique réel enregistré dans Firebase (14 derniers jours disponibles)
+                        1 visite comptabilisée par appareil toutes les 24h
                       </p>
+                    </div>
+
+                    <div className="flex items-center gap-1.5 bg-black/70 border border-white/10 rounded-full p-1 self-start sm:self-auto">
+                      {[7, 14].map((daysCount) => (
+                        <button
+                          key={daysCount}
+                          type="button"
+                          onClick={() => setChartRange(daysCount)}
+                          className={`text-xs font-semibold px-3.5 py-1 rounded-full transition-colors ${
+                            chartRange === daysCount
+                              ? "bg-[#FF4E00] text-white"
+                              : "text-neutral-400 hover:text-white"
+                          }`}
+                        >
+                          {daysCount} jours
+                        </button>
+                      ))}
                     </div>
                   </div>
 
-                  {dailyChartData.entries.length === 0 ? (
+                  {/* Mini KPIs de la période */}
+                  <div className="grid grid-cols-3 gap-3 mb-6">
+                    <div className="rounded-2xl bg-black/50 border border-white/10 px-4 py-2.5">
+                      <span className="text-[10px] uppercase tracking-wider text-neutral-500 block">
+                        Total ({chartRange}j)
+                      </span>
+                      <span className="text-lg font-bold text-white">
+                        {dailyChartData.totalPeriod}
+                      </span>
+                    </div>
+                    <div className="rounded-2xl bg-black/50 border border-white/10 px-4 py-2.5">
+                      <span className="text-[10px] uppercase tracking-wider text-neutral-500 block">
+                        Moyenne / jour
+                      </span>
+                      <span className="text-lg font-bold text-white">
+                        {dailyChartData.avgVal}
+                      </span>
+                    </div>
+                    <div className="rounded-2xl bg-black/50 border border-white/10 px-4 py-2.5">
+                      <span className="text-[10px] uppercase tracking-wider text-neutral-500 block">
+                        Pic journalier
+                      </span>
+                      <span className="text-lg font-bold text-[#FF4E00]">
+                        {dailyChartData.maxVal}
+                      </span>
+                    </div>
+                  </div>
+
+                  {!dailyChartData.hasAnyData ? (
                     <div className="h-56 rounded-2xl border border-dashed border-white/10 bg-black/40 flex flex-col items-center justify-center text-center px-6">
                       <BarChart3 className="w-8 h-8 text-neutral-600 mb-3" />
                       <p className="text-sm font-medium text-neutral-300">
-                        Aucune donnée quotidienne disponible pour le moment
+                        Aucune visite enregistrée sur les {chartRange} derniers jours
                       </p>
                       <p className="text-xs text-neutral-500 mt-1 max-w-md">
-                        Le suivi journalier s&apos;alimentera automatiquement dès que les nouvelles visites seront enregistrées sur le portfolio public (Étape 7).
+                        Les barres apparaîtront automatiquement dès les prochaines visites sur le portfolio public.
                       </p>
                     </div>
                   ) : (
-                    <div className="h-56 flex items-end gap-2 sm:gap-3 pt-6 pb-2 overflow-x-auto">
-                      {dailyChartData.entries.map(([dateKey, count]) => {
-                        const heightPct =
-                          dailyChartData.maxVal > 0
-                            ? Math.max(8, Math.round((count / dailyChartData.maxVal) * 100))
-                            : 8;
-                        const isToday = dateKey === todayKey;
-                        return (
-                          <div
-                            key={dateKey}
-                            className="flex-1 min-w-[40px] h-full flex flex-col items-center justify-end gap-2 group"
-                          >
-                            <span className="text-[11px] font-semibold text-neutral-300">
-                              {count}
-                            </span>
-                            <div className="w-full max-w-[36px] flex-1 flex items-end">
-                              <div
-                                className={`w-full rounded-t-xl transition-all duration-300 ${
-                                  isToday
-                                    ? "bg-[#FF4E00]"
-                                    : "bg-white/15 group-hover:bg-[#FF4E00]/80"
-                                }`}
-                                style={{ height: `${heightPct}%` }}
-                                title={`${dateKey} : ${count} visite(s)`}
-                              />
+                    <div className="relative h-60 flex flex-col justify-end pt-6">
+                      {/* Grille horizontale + échelle Y */}
+                      <div className="pointer-events-none absolute inset-x-0 top-6 bottom-7 flex flex-col justify-between">
+                        {[dailyChartData.scaleMax, Math.round(dailyChartData.scaleMax / 2), 0].map(
+                          (tick, idx) => (
+                            <div key={idx} className="flex items-center gap-2">
+                              <span className="w-6 text-right text-[10px] text-neutral-600 font-medium">
+                                {tick}
+                              </span>
+                              <div className="flex-1 border-t border-dashed border-white/10" />
                             </div>
-                            <span className="text-[10px] text-neutral-500 whitespace-nowrap">
-                              {formatShortDay(dateKey)}
-                            </span>
-                          </div>
-                        );
-                      })}
+                          )
+                        )}
+                      </div>
+
+                      {/* Colonnes de barres */}
+                      <div className="relative z-10 pl-8 h-full flex items-end gap-1.5 sm:gap-2.5">
+                        {dailyChartData.entries.map(([dateKey, count]) => {
+                          const heightPct =
+                            count > 0
+                              ? Math.max(8, Math.round((count / dailyChartData.scaleMax) * 100))
+                              : 3;
+                          const isToday = dateKey === todayKey;
+
+                          return (
+                            <div
+                              key={dateKey}
+                              className="flex-1 min-w-0 h-full flex flex-col items-center justify-end group"
+                            >
+                              <div className="relative w-full flex-1 flex flex-col items-center justify-end pb-1">
+                                {/* Valeur au-dessus de la barre */}
+                                <span
+                                  className={`text-[11px] font-bold mb-1.5 transition-opacity ${
+                                    count > 0
+                                      ? isToday
+                                        ? "text-[#FF4E00]"
+                                        : "text-neutral-200"
+                                      : "text-neutral-700 opacity-0 group-hover:opacity-100"
+                                  }`}
+                                >
+                                  {count}
+                                </span>
+
+                                {/* Barre */}
+                                <div className="w-full max-w-[34px] h-full flex items-end">
+                                  <div
+                                    className={`w-full rounded-t-xl transition-all duration-300 ${
+                                      count === 0
+                                        ? "bg-white/[0.06] group-hover:bg-white/15"
+                                        : isToday
+                                        ? "bg-gradient-to-t from-[#c93d00] via-[#FF4E00] to-[#ff7a3d] shadow-[0_0_20px_rgba(255,78,0,0.35)]"
+                                        : "bg-gradient-to-t from-[#7c2500] to-[#FF4E00]/80 group-hover:to-[#FF4E00]"
+                                    }`}
+                                    style={{ height: `${heightPct}%` }}
+                                    title={`${dateKey} : ${count} visite(s)`}
+                                  />
+                                </div>
+                              </div>
+
+                              {/* Date */}
+                              <span
+                                className={`text-[10px] mt-1.5 truncate max-w-full ${
+                                  isToday ? "text-white font-semibold" : "text-neutral-500"
+                                }`}
+                              >
+                                {formatShortDay(dateKey)}
+                              </span>
+                            </div>
+                          );
+                        })}
+                      </div>
                     </div>
                   )}
                 </div>
