@@ -48,6 +48,8 @@ const ContactModal = ({ isOpen, onClose }) => {
     const emailHref = `mailto:${profile?.email || DEFAULT_PROFILE.email}`;
     const calendlyHref = profile?.calendly || DEFAULT_PROFILE.calendly;
     const githubHref = profile?.github ?? DEFAULT_PROFILE.github;
+    const cvHref = profile?.cvUrl?.trim() || "/cv.pdf";
+    const isExternalCv = /^https?:\/\//i.test(cvHref);
     const introText =
         language === "EN"
             ? profile?.bioEn || t.intro
@@ -200,8 +202,10 @@ const ContactModal = ({ isOpen, onClose }) => {
 
                             {/* Download CV */}
                             <a
-                                href="/cv.pdf"
+                                href={cvHref}
                                 download="CV_Dera.pdf"
+                                target={isExternalCv ? "_blank" : undefined}
+                                rel={isExternalCv ? "noopener noreferrer" : undefined}
                                 className="flex items-center gap-4 p-4 bg-white border border-[#FF4D00]/20 rounded-xl shadow-[0_2px_8px_rgba(0,0,0,0.04)] hover:shadow-md hover:border-[#FF4D00]/40 transition-all group"
                             >
                                 <div className="w-10 h-10 rounded-full bg-[#FF4D00] text-white flex items-center justify-center shrink-0 shadow-lg shadow-[#FF4D00]/20">

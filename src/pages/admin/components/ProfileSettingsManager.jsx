@@ -16,9 +16,15 @@ import {
   Eye,
   Sparkles,
   Copyright,
+  FileText,
+  Upload,
+  ExternalLink,
+  Trash2,
 } from "lucide-react";
 import { saveProfile } from "../../../services/portfolioService";
 import { DEFAULT_PROFILE } from "../../../data/defaultPortfolioData";
+import { uploadPdfToCloudinary } from "../../../utils/cloudinary";
+import { openGeneratedCvPreview } from "../../../utils/cvGenerator";
 
 function isValidEmail(val) {
   if (!val || !val.trim()) return true;
@@ -52,10 +58,11 @@ function buildInitialState(profile) {
   };
 }
 
-const ProfileSettingsManager = ({ profile }) => {
+const ProfileSettingsManager = ({ profile, projects = [], skills = [], academic = [] }) => {
   const [form, setForm] = useState(() => buildInitialState(profile));
   const [baseline, setBaseline] = useState(() => buildInitialState(profile));
   const [saving, setSaving] = useState(false);
+  const [uploadingCv, setUploadingCv] = useState(false);
   const [toast, setToast] = useState(null);
   const [validationError, setValidationError] = useState("");
   const [previewLang, setPreviewLang] = useState("FR");
@@ -130,6 +137,10 @@ const ProfileSettingsManager = ({ profile }) => {
       setValidationError("Le lien LinkedIn doit être une URL valide (http:// ou https://).");
       return;
     }
+    if (!isValidUrl(form.cvUrl)) {
+      setValidationError("L'URL du CV doit être une URL valide (http:// ou https://).");
+      return;
+    }
 
     setSaving(true);
     try {
@@ -146,6 +157,10 @@ const ProfileSettingsManager = ({ profile }) => {
         sloganEn: form.sloganEn.trim(),
         copyrightText: (form.copyrightText || "portfolio dera").trim(),
         dynamicCopyrightYear: Boolean(form.dynamicCopyrightYear),
+        cvUrl: (form.cvUrl || "").trim(),
+        cvPublicId: (form.cvPublicId || "").trim(),
+        cvJobTitle: (form.cvJobTitle || DEFAULT_PROFILE.cvJobTitle).trim(),
+        cvHobbies: (form.cvHobbies || DEFAULT_PROFILE.cvHobbies).trim(),
       };
 
       await saveProfile(cleaned);
@@ -157,6 +172,60 @@ const ProfileSettingsManager = ({ profile }) => {
       showToast("error", err.message);
     } finally {
       setSaving(false);
+    }
+  };
+
+  const handleCvUpload = async (e) => {
+    const file = e.target.files?.[0];
+    e.target.value = "";
+    if (!file) return;
+
+    setValidationError("");
+    setUploadingCv(true);
+    try {
+      const result = await uploadPdfToCloudinary(file, { folder: "portfolio/cv" });
+      const updated = {
+        ...form,
+        cvUrl: result.secure_url,
+        cvPublicId: result.public_id,
+      };
+      await saveProfile(updated);
+      setForm(updated);
+      setBaseline(updated);
+      showToast("success", "Nouveau CV PDF uploadé sur Cloudinary et publié sur votre portfolio !");
+    } catch (err) {
+      setValidationError(err.message);
+      showToast("error", err.message);
+    } finally {
+      setUploadingCv(false);
+    }
+  };
+
+  const handleResetToLocalCv = async () => {
+    setSaving(true);
+    try {
+      const updated = { ...form, cvUrl: "", cvPublicId: "" };
+      await saveProfile(updated);
+      setForm(updated);
+      setBaseline(updated);
+      showToast("success", "Le portfolio utilise à nouveau le CV local (/cv.pdf).");
+    } catch (err) {
+      showToast("error", err.message);
+    } finally {
+      setSaving(false);
+    }
+  };
+
+  const handleGenerateCv = () => {
+    try {
+      openGeneratedCvPreview({
+        profile: form,
+        projects,
+        skills,
+        academic,
+      });
+    } catch (err) {
+      showToast("error", err.message);
     }
   };
 
@@ -442,6 +511,116 @@ const ProfileSettingsManager = ({ profile }) => {
                   </span>
                 </div>
               </label>
+            </div>
+          </section>
+
+          {/* 5. Gestion du CV (Upload PDF Cloudinary + Générateur Dynamique) */}
+          <section className="bg-[#0d0d0d] border border-white/10 rounded-3xl p-6 space-y-5">
+            <div className="flex flex-wrap items-center justify-between gap-3">
+              <div>
+                <h3 className="text-xs font-bold uppercase tracking-wider text-[#FF4E00] flex items-center gap-2">
+                  <FileText className="w-3.5 h-3.5" />
+                  <span>05 • Mon CV (PDF — Upload &amp; Générateur Dynamique)</span>
+                </h3>
+                <p className="text-xs text-neutral-500 mt-1">
+                  Remplacez votre CV PDF en 1 clic sur le site public ou générez un nouveau CV PDF à jour depuis vos données Firebase.
+                </p>
+              </div>
+              <button
+                type="button"
+                onClick={handleGenerateCv}
+                className="inline-flex items-center gap-2 text-xs font-semibold border border-[#FF4E00]/50 bg-[#FF4E00]/10 hover:bg-[#FF4E00]/20 text-[#FF4E00] rounded-full px-4 py-2 transition-colors"
+              >
+                <Sparkles className="w-3.5 h-3.5" />
+                <span>Générer mon CV PDF depuis Firebase</span>
+              </button>
+            </div>
+
+            {/* Upload PDF personnalisé */}
+            <div className="rounded-2xl bg-black/60 border border-white/10 p-4 space-y-3">
+              <div className="flex flex-wrap items-center justify-between gap-3">
+                <div className="text-xs">
+                  <span className="text-neutral-400">CV actuellement actif sur le site : </span>
+                  <span className="font-semibold text-white">
+                    {form.cvUrl ? "CV personnalisé (Cloudinary / URL)" : "CV local (/cv.pdf)"}
+                  </span>
+                </div>
+                <div className="flex flex-wrap items-center gap-2">
+                  <a
+                    href={form.cvUrl || "/cv.pdf"}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="inline-flex items-center gap-1.5 text-xs font-medium text-neutral-200 hover:text-white border border-white/15 rounded-full px-3.5 py-1.5"
+                  >
+                    <ExternalLink className="w-3.5 h-3.5" />
+                    <span>Ouvrir le PDF actif</span>
+                  </a>
+
+                  <label className="inline-flex items-center gap-1.5 text-xs font-semibold bg-[#FF4E00] hover:bg-[#e04400] text-white rounded-full px-4 py-1.5 cursor-pointer transition-colors">
+                    {uploadingCv ? (
+                      <Loader2 className="w-3.5 h-3.5 animate-spin" />
+                    ) : (
+                      <Upload className="w-3.5 h-3.5" />
+                    )}
+                    <span>{uploadingCv ? "Upload en cours..." : "Uploader un nouveau PDF"}</span>
+                    <input
+                      type="file"
+                      accept="application/pdf,.pdf"
+                      onChange={handleCvUpload}
+                      disabled={uploadingCv}
+                      className="hidden"
+                    />
+                  </label>
+
+                  {form.cvUrl && (
+                    <button
+                      type="button"
+                      onClick={handleResetToLocalCv}
+                      disabled={saving}
+                      className="inline-flex items-center gap-1 text-xs text-neutral-400 hover:text-red-400 p-1.5"
+                      title="Revenir au CV local (/cv.pdf)"
+                    >
+                      <Trash2 className="w-3.5 h-3.5" />
+                    </button>
+                  )}
+                </div>
+              </div>
+
+              <input
+                type="url"
+                value={form.cvUrl || ""}
+                onChange={(e) => handleChange("cvUrl", e.target.value)}
+                placeholder="Ou coller une URL directe vers votre CV PDF (laisser vide pour /cv.pdf)"
+                className="w-full bg-black/70 border border-white/10 focus:border-[#FF4E00] rounded-2xl px-4 py-2 text-xs text-white outline-none"
+              />
+            </div>
+
+            {/* Champs complémentaires du générateur de CV */}
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <div>
+                <label className="block text-xs text-neutral-400 mb-1.5">
+                  Titre professionnel (Générateur CV)
+                </label>
+                <input
+                  type="text"
+                  value={form.cvJobTitle || ""}
+                  onChange={(e) => handleChange("cvJobTitle", e.target.value)}
+                  placeholder="Ingénieur en Informatique — Développeur Web & Mobile"
+                  className="w-full bg-black/70 border border-white/15 focus:border-[#FF4E00] rounded-2xl px-4 py-2.5 text-sm text-white outline-none"
+                />
+              </div>
+              <div>
+                <label className="block text-xs text-neutral-400 mb-1.5">
+                  Loisirs séparés par des virgules (Générateur CV)
+                </label>
+                <input
+                  type="text"
+                  value={form.cvHobbies || ""}
+                  onChange={(e) => handleChange("cvHobbies", e.target.value)}
+                  placeholder="Basket, Ping-pong, Jeux vidéo"
+                  className="w-full bg-black/70 border border-white/15 focus:border-[#FF4E00] rounded-2xl px-4 py-2.5 text-sm text-white outline-none"
+                />
+              </div>
             </div>
           </section>
         </form>

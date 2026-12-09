@@ -788,7 +788,12 @@ const AdminDashboard = () => {
 
           {/* ONGLET 4 : PARAMÈTRES & CONTACT (Étape 6) */}
           {activeTab === "profile" && (
-            <ProfileSettingsManager profile={profile} />
+            <ProfileSettingsManager
+              profile={profile}
+              projects={projects}
+              skills={skills}
+              academic={academic}
+            />
           )}
         </main>
       </div>

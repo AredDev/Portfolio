@@ -34,6 +34,10 @@ function mergeProfileWithFallback(remoteProfile) {
       typeof remoteProfile.dynamicCopyrightYear === "boolean"
         ? remoteProfile.dynamicCopyrightYear
         : DEFAULT_PROFILE.dynamicCopyrightYear,
+    cvUrl: typeof remoteProfile.cvUrl === "string" ? remoteProfile.cvUrl.trim() : "",
+    cvPublicId: typeof remoteProfile.cvPublicId === "string" ? remoteProfile.cvPublicId.trim() : "",
+    cvJobTitle: remoteProfile.cvJobTitle?.trim() || DEFAULT_PROFILE.cvJobTitle,
+    cvHobbies: remoteProfile.cvHobbies?.trim() || DEFAULT_PROFILE.cvHobbies,
   };
 }
 

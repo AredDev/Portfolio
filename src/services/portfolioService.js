@@ -126,6 +126,10 @@ export const PROFILE_DEFAULTS = {
   sloganEn: "",
   copyrightText: "portfolio dera",
   dynamicCopyrightYear: true,
+  cvUrl: "",
+  cvPublicId: "",
+  cvJobTitle: "Ingénieur en Informatique — Développeur Web & Mobile",
+  cvHobbies: "Basket, Ping-pong, Jeux vidéo",
 };
 
 export function normalizeProfile(raw) {

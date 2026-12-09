@@ -94,8 +94,8 @@ export function resolveGalleryImage(item) {
 export const DEFAULT_PROJECTS = [
   {
     id: 14,
-    nameFr: "DT – Dera & Tafita",
-    nameEn: "DT – Dera & Tafita",
+    nameFr: "DT",
+    nameEn: "DT",
     categoryFr: "Application Mobile Santé (Offline-First)",
     categoryEn: "Offline-First Healthcare Mobile App",
     roleFr: "Conception & Dev Fullstack (Mobile & Backend)",
@@ -515,4 +515,8 @@ export const DEFAULT_PROFILE = {
     "Passionate developer, I turn your ideas into modern and high-performing digital solutions.",
   copyrightText: "portfolio dera",
   dynamicCopyrightYear: true,
+  cvUrl: "",
+  cvPublicId: "",
+  cvJobTitle: "Ingénieur en Informatique — Développeur Web & Mobile",
+  cvHobbies: "Basket, Ping-pong, Jeux vidéo",
 };

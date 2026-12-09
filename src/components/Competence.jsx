@@ -7,8 +7,8 @@ import figmaIcon from "../images/figma.svg";
 import xdIcon from "../images/Xd.svg";
 import gsap from "gsap"; // Import GSAP if installed via npm
 import ScrollReveal from "scrollreveal";
-import cv from "../../public/cv.pdf";
 import { useLanguage } from "./LanguageContext";
+import { usePortfolioData } from "../hooks/usePortfolioData";
 
 const translations = {
   FR: {
@@ -30,6 +30,7 @@ const translations = {
 const Competence = () => {
   const { language } = useLanguage();
   const t = translations[language];
+  const { profile } = usePortfolioData();
   const buttonRef = useRef(null);
   const [hoveredSkill, setHoveredSkill] = useState(null);
 
@@ -396,9 +397,14 @@ const Competence = () => {
             <button
               ref={buttonRef}
               onClick={() => {
+                const cvTarget = profile?.cvUrl?.trim() || '/cv.pdf';
                 const link = document.createElement('a');
-                link.href = '/cv.pdf';
+                link.href = cvTarget;
                 link.download = 'CV_Dera.pdf';
+                if (/^https?:\/\//i.test(cvTarget)) {
+                  link.target = '_blank';
+                  link.rel = 'noopener noreferrer';
+                }
                 document.body.appendChild(link);
                 link.click();
                 document.body.removeChild(link);
