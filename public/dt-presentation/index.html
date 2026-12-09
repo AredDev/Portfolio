@@ -1,0 +1,160 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>DT – Dera &amp; Tafita | Présentation &amp; Écrans Design</title>
+  <style>
+    :root {
+      --bg: #F3F0EC;
+      --surface: #FFFFFF;
+      --primary: #6D1ED4;
+      --primary-soft: #EDE3F9;
+      --obsidian: #1D1924;
+      --text: #18181C;
+      --muted: #5A5563;
+      --mint: #DFF5E7;
+      --mint-text: #0E4A27;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.55;
+    }
+    .container { max-width: 1080px; margin: 0 auto; padding: 32px 20px 64px; }
+    .hero {
+      background: var(--obsidian);
+      color: #FFFFFF;
+      border-radius: 28px;
+      padding: 36px;
+      display: flex;
+      align-items: center;
+      gap: 24px;
+      flex-wrap: wrap;
+    }
+    .hero img { width: 88px; height: 88px; border-radius: 22px; }
+    .hero h1 { margin: 0 0 6px; font-size: 28px; }
+    .hero p { margin: 0; color: #D5BBFF; max-width: 680px; }
+    .pill {
+      display: inline-block;
+      margin-top: 12px;
+      background: var(--mint);
+      color: var(--mint-text);
+      padding: 4px 12px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 700;
+    }
+    h2 { margin: 36px 0 14px; font-size: 22px; }
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+      gap: 14px;
+    }
+    .card {
+      background: var(--surface);
+      border-radius: 20px;
+      padding: 18px;
+      box-shadow: 0 2px 10px rgba(24,24,28,0.05);
+    }
+    .card h3 { margin: 0 0 6px; font-size: 16px; color: var(--text); }
+    .card p { margin: 0; font-size: 13.5px; color: var(--muted); }
+    .screen-link {
+      display: block;
+      text-decoration: none;
+      color: inherit;
+      background: var(--surface);
+      border-radius: 18px;
+      padding: 16px 18px;
+      border: 1px solid #E6E1DC;
+      transition: transform 0.15s ease, border-color 0.15s ease;
+    }
+    .screen-link:hover {
+      transform: translateY(-2px);
+      border-color: var(--primary);
+    }
+    .screen-num {
+      display: inline-block;
+      background: var(--primary-soft);
+      color: var(--primary);
+      font-weight: 700;
+      font-size: 12px;
+      padding: 3px 9px;
+      border-radius: 999px;
+      margin-bottom: 8px;
+    }
+    .screen-title { font-weight: 700; font-size: 15px; margin-bottom: 4px; }
+    .screen-desc { font-size: 13px; color: var(--muted); }
+    .palette { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 10px; }
+    .swatch {
+      display: flex; align-items: center; gap: 8px;
+      background: var(--surface); padding: 8px 12px; border-radius: 12px;
+      font-size: 13px; font-weight: 600;
+    }
+    .dot { width: 18px; height: 18px; border-radius: 50%; border: 1px solid rgba(0,0,0,0.1); }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <section class="hero">
+      <img src="assets/logo_DT.svg" alt="Logo DT" />
+      <div>
+        <h1>DT – Dera &amp; Tafita</h1>
+        <p>Application mobile de gestion de kinésithérapie (agenda, patients, localisation, double rappel réveil 30s) conçue en <strong>Offline-First</strong> avec React Native, Expo, SQLite et NestJS + PostgreSQL.</p>
+        <span class="pill">Offline-First · React Native + Expo · NestJS + PostgreSQL</span>
+      </div>
+    </section>
+
+    <h2>Pourquoi DT ?</h2>
+    <div class="grid">
+      <div class="card">
+        <h3>100 % Hors ligne</h3>
+        <p>SQLite est la source de vérité locale : créer patients, séances, bilans et recevoir les alertes fonctionne sans Internet.</p>
+      </div>
+      <div class="card">
+        <h3>Double Rappel Réveil</h3>
+        <p>Notification discrète 1 jour avant + Alarme type réveil (sonnerie 30 secondes + vibration) 1 heure avant chaque séance.</p>
+      </div>
+      <div class="card">
+        <h3>Suivi &amp; Historique</h3>
+        <p>Dossier patient complet, appels/SMS en 1 clic, itinéraire Google Maps, détection des chevauchements et bilan post-séance.</p>
+      </div>
+      <div class="card">
+        <h3>Synchro Cloud &amp; Sécurité</h3>
+        <p>Moteur Outbox vers NestJS + PostgreSQL, JWT + Argon2, code PIN/biométrie local, reset email (Resend) et mises à jour OTA.</p>
+      </div>
+    </div>
+
+    <h2>Design System</h2>
+    <div class="palette">
+      <div class="swatch"><span class="dot" style="background:#F3F0EC"></span>Fond #F3F0EC</div>
+      <div class="swatch"><span class="dot" style="background:#6D1ED4"></span>Primaire #6D1ED4</div>
+      <div class="swatch"><span class="dot" style="background:#1D1924"></span>Obsidian #1D1924</div>
+      <div class="swatch"><span class="dot" style="background:#EDE3F9"></span>Lavande #EDE3F9</div>
+      <div class="swatch"><span class="dot" style="background:#9EE69E"></span>Menthe #9EE69E</div>
+    </div>
+
+    <h2>Les 15 écrans design (cliquer pour ouvrir)</h2>
+    <div class="grid">
+      <a class="screen-link" href="ecrans_design/01_Splash_Screen.html" target="_blank"><span class="screen-num">01</span><div class="screen-title">Écran d'accueil (Splash)</div><div class="screen-desc">Identité DT &amp; état hors ligne</div></a>
+      <a class="screen-link" href="ecrans_design/02_Login.html" target="_blank"><span class="screen-num">02</span><div class="screen-title">Connexion</div><div class="screen-desc">Auth serveur JWT ou mode hors ligne</div></a>
+      <a class="screen-link" href="ecrans_design/03_Forgot_Password.html" target="_blank"><span class="screen-num">03</span><div class="screen-title">Mot de passe oublié</div><div class="screen-desc">Réinitialisation par code 6 chiffres</div></a>
+      <a class="screen-link" href="ecrans_design/04_Main_Dashboard__Home_.html" target="_blank"><span class="screen-num">04</span><div class="screen-title">Accueil (Dashboard)</div><div class="screen-desc">KPIs du jour &amp; prochain rendez-vous</div></a>
+      <a class="screen-link" href="ecrans_design/05_Calendar.html" target="_blank"><span class="screen-num">05</span><div class="screen-title">Agenda (Calendrier)</div><div class="screen-desc">Vues Jour, Semaine et Mois</div></a>
+      <a class="screen-link" href="ecrans_design/06_Appointment_List.html" target="_blank"><span class="screen-num">06</span><div class="screen-title">Liste des rendez-vous</div><div class="screen-desc">Recherche &amp; filtres par statut</div></a>
+      <a class="screen-link" href="ecrans_design/07_Create_Appointment.html" target="_blank"><span class="screen-num">07</span><div class="screen-title">Nouvelle séance</div><div class="screen-desc">Date/heure, lieu, GPS &amp; rappels</div></a>
+      <a class="screen-link" href="ecrans_design/08_Appointment_Details.html" target="_blank"><span class="screen-num">08</span><div class="screen-title">Détails de la séance</div><div class="screen-desc">Bilan, report, annulation &amp; carte</div></a>
+      <a class="screen-link" href="ecrans_design/09_Patient_Management.html" target="_blank"><span class="screen-num">09</span><div class="screen-title">Gestion des patients</div><div class="screen-desc">Annuaire local &amp; recherche rapide</div></a>
+      <a class="screen-link" href="ecrans_design/10_Patient_Details.html" target="_blank"><span class="screen-num">10</span><div class="screen-title">Fiche patient</div><div class="screen-desc">Contact, notes &amp; historique des bilans</div></a>
+      <a class="screen-link" href="ecrans_design/11_Location___Map.html" target="_blank"><span class="screen-num">11</span><div class="screen-title">Localisation &amp; Carte</div><div class="screen-desc">Adresse hors ligne &amp; Google Maps</div></a>
+      <a class="screen-link" href="ecrans_design/12_Notifications.html" target="_blank"><span class="screen-num">12</span><div class="screen-title">Alertes &amp; Rappels</div><div class="screen-desc">Notifications &amp; test alarme 30s</div></a>
+      <a class="screen-link" href="ecrans_design/13_User_Profile.html" target="_blank"><span class="screen-num">13</span><div class="screen-title">Profil praticienne</div><div class="screen-desc">Photo, email, téléphone &amp; stats</div></a>
+      <a class="screen-link" href="ecrans_design/14_Settings.html" target="_blank"><span class="screen-num">14</span><div class="screen-title">Paramètres</div><div class="screen-desc">PIN, biométrie, synchro &amp; mises à jour</div></a>
+      <a class="screen-link" href="ecrans_design/15_Empty___Error_States.html" target="_blank"><span class="screen-num">15</span><div class="screen-title">États système</div><div class="screen-desc">États vide, hors ligne et erreur</div></a>
+    </div>
+  </div>
+</body>
+</html>

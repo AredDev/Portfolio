@@ -10,6 +10,7 @@ import hihaonaImg from "../images/hihaona.webp";
 import placeholderImg from "../images/placeholder.png";
 import portfolioImg from "../images/portfolio.jpg";
 import devisImg from "../images/devis.jpg";
+import dtCoverImg from "../images/dt-cover.png";
 
 import paieDashboard from "../images/paie/dashboard.jpg";
 import paieBienvenue from "../images/paie/Bienevenue.png";
@@ -41,6 +42,7 @@ export const LOCAL_IMAGE_MAP = {
   hihaona: hihaonaImg,
   placeholder: placeholderImg,
   portfolio: portfolioImg,
+  dtCover: dtCoverImg,
   paieDashboard,
   paieBienvenue,
   paieLogin,
@@ -90,6 +92,29 @@ export function resolveGalleryImage(item) {
 }
 
 export const DEFAULT_PROJECTS = [
+  {
+    id: 14,
+    nameFr: "DT – Dera & Tafita",
+    nameEn: "DT – Dera & Tafita",
+    categoryFr: "Application Mobile Santé (Offline-First)",
+    categoryEn: "Offline-First Healthcare Mobile App",
+    roleFr: "Conception & Dev Fullstack (Mobile & Backend)",
+    roleEn: "Design & Fullstack Dev (Mobile & Backend)",
+    descriptionFr:
+      "Application mobile 100 % Offline-First de gestion de kinésithérapie (patients, agenda Jour/Semaine/Mois, bilans, double rappel J-1 et alarme 30s H-1, GPS/Maps, biométrie) avec SQLite + synchro Outbox vers NestJS & PostgreSQL.",
+    descriptionEn:
+      "100% Offline-First physiotherapy management mobile app (patients, calendar, session reports, dual reminders & 30s alarm, GPS/Maps, biometrics) powered by SQLite + Outbox sync to NestJS & PostgreSQL.",
+    technologies: ["React Native", "TypeScript", "NestJS", "PostgreSQL", "Prisma"],
+    demoUrl: "/dt-presentation/index.html",
+    githubUrl: "",
+    imageUrl: "",
+    imagePublicId: "",
+    localImageKey: "dtCover",
+    gallery: [],
+    order: 0,
+    visible: true,
+    status: "",
+  },
   {
     id: 11,
     nameFr: "Devis App",

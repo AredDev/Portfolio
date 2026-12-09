@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 736 736" width="736" height="736">
+  <title>Logo DT – Dera &amp; Tafita</title>
+  <rect width="736" height="736" rx="160" fill="#1D1924"/>
+  <!-- Barre haute du D + tige du T (accent lavande DT) -->
+  <path fill="#D5BBFF" d="M254 252 H370 C410 252 446 274 465 305 C446 291 410 283 370 283 H351 V418 H320 V283 H254 Z"/>
+  <!-- Montant gauche, base et courbe du D (blanc pur) -->
+  <path fill="#FFFFFF" d="M254 318 H285 V452 H370 C422 452 451 418 451 368 C451 340 440 317 418 300 C456 308 482 335 482 368 C482 430 436 484 370 484 H254 Z"/>
+</svg>

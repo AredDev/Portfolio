@@ -1,0 +1,372 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>DT — Main Dashboard (Home)</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config" data-stitch-original-src="cc1750d56d8b3fd5===../../tailwind.config.js">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'mint-accent': '#9EE69E',
+        'on-mint-accent': '#143314',
+        'periwinkle-accent': '#9BA5FA',
+        'on-periwinkle-accent': '#121740',
+        'blush-lavender': '#F5E2F1',
+        'on-blush-lavender': '#1E1A24',
+        'lavender-tint': '#EDE3F9',
+        'on-lavender-tint': '#270256',
+        'obsidian-surface': '#1D1924',
+        'on-obsidian-surface': '#FFFFFF',
+        'obsidian-muted': '#342E3E',
+        'on-obsidian-muted': '#D5BBFF',
+        'success': '#1E8E4E',
+        'on-success': '#111111',
+        'success-container': '#DFF5E7',
+        'on-success-container': '#0E4A27',
+        'warning': '#B25E09',
+        'on-warning': '#FFFFFF',
+        'warning-container': '#FFF0DB',
+        'on-warning-container': '#5C2E00',
+        'light-primary': '#6D1ED4',
+        'light-on-primary': '#FFFFFF',
+        'light-primary-container': '#EDE3F9',
+        'light-on-primary-container': '#270058',
+        'light-secondary': '#543783',
+        'light-on-secondary': '#FFFFFF',
+        'light-secondary-container': '#E8DFEE',
+        'light-on-secondary-container': '#1E1A24',
+        'light-tertiary': '#662D00',
+        'light-on-tertiary': '#FFFFFF',
+        'light-tertiary-container': '#FFDBC8',
+        'light-on-tertiary-container': '#321200',
+        'light-error': '#BA1A1A',
+        'light-on-error': '#FFFFFF',
+        'light-error-container': '#FFDAD6',
+        'light-on-error-container': '#410002',
+        'light-background': '#F3F0EC',
+        'light-on-background': '#18181C',
+        'light-surface': '#F3F0EC',
+        'light-surface-dim': '#E5E0DA',
+        'light-surface-bright': '#FFFFFF',
+        'light-surface-container-lowest': '#FFFFFF',
+        'light-surface-container-low': '#F7F6F9',
+        'light-surface-container': '#EDEAE6',
+        'light-surface-container-high': '#E6E1DC',
+        'light-surface-container-highest': '#DDD7D1',
+        'light-on-surface': '#18181C',
+        'light-surface-variant': '#E9DEF4',
+        'light-on-surface-variant': '#5A5563',
+        'light-outline': '#8C8596',
+        'light-outline-variant': '#DDD7E2',
+        'light-inverse-surface': '#1D1924',
+        'light-inverse-on-surface': '#F7EEFC',
+        'light-inverse-primary': '#D5BBFF',
+        'dark-primary': '#D5BBFF',
+        'dark-on-primary': '#41008B',
+        'dark-primary-container': '#5200AA',
+        'dark-on-primary-container': '#ECDCFF',
+        'dark-secondary': '#BC9CF1',
+        'dark-on-secondary': '#270256',
+        'dark-secondary-container': '#3C1E6B',
+        'dark-on-secondary-container': '#ECDCFF',
+        'dark-tertiary': '#FFB68B',
+        'dark-on-tertiary': '#522300',
+        'dark-tertiary-container': '#753400',
+        'dark-on-tertiary-container': '#FFDBC8',
+        'dark-error': '#FFB4AB',
+        'dark-on-error': '#690005',
+        'dark-error-container': '#93000A',
+        'dark-on-error-container': '#FFDAD6',
+        'dark-background': '#15121B',
+        'dark-on-background': '#F3EFF8',
+        'dark-surface': '#15121B',
+        'dark-surface-dim': '#100C16',
+        'dark-surface-bright': '#342E3E',
+        'dark-surface-container-lowest': '#100C16',
+        'dark-surface-container-low': '#1D1924',
+        'dark-surface-container': '#241F2C',
+        'dark-surface-container-high': '#2E2837',
+        'dark-surface-container-highest': '#3A3344',
+        'dark-on-surface': '#F3EFF8',
+        'dark-surface-variant': '#4B4455',
+        'dark-on-surface-variant': '#CDC2D7',
+        'dark-outline': '#968DA0',
+        'dark-outline-variant': '#4B4455',
+        'dark-inverse-surface': '#F3EFF8',
+        'dark-inverse-on-surface': '#18181C',
+        'dark-inverse-primary': '#6D1ED4',
+      },
+      borderRadius: {
+        'sm': '8px',
+        'DEFAULT': '12px',
+        'md': '16px',
+        'lg': '20px',
+        'xl': '24px',
+        '2xl': '28px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '12px',
+        'gutter-lg': '16px',
+        'gutter-xl': '20px',
+        'section': '24px',
+        'page-margin': '20px',
+      },
+      fontFamily: {
+        'display': ['"Plus Jakarta Sans"', 'sans-serif'],
+        'headline': ['"Plus Jakarta Sans"', 'sans-serif'],
+        'title': ['"Plus Jakarta Sans"', 'sans-serif'],
+        'body': ['"Instrument Sans"', 'sans-serif'],
+        'label': ['"Instrument Sans"', 'sans-serif'],
+        'mono': ['"Source Code Pro"', 'monospace'],
+      },
+      fontSize: {
+        'display-lg': ['40px', { lineHeight: '46px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'display-lg-mobile': ['32px', { lineHeight: '38px', letterSpacing: '-0.4px', fontWeight: '700' }],
+        'headline-lg': ['28px', { lineHeight: '34px', letterSpacing: '-0.3px', fontWeight: '600' }],
+        'headline-md': ['24px', { lineHeight: '30px', letterSpacing: '-0.2px', fontWeight: '600' }],
+        'headline-sm': ['20px', { lineHeight: '26px', letterSpacing: '-0.1px', fontWeight: '600' }],
+        'title-lg': ['18px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '600' }],
+        'title-md': ['16px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '600' }],
+        'title-sm': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-lg': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.1px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0.1px', fontWeight: '600' }],
+        'label-md': ['12px', { lineHeight: '16px', letterSpacing: '0.2px', fontWeight: '600' }],
+        'label-sm': ['11px', { lineHeight: '14px', letterSpacing: '0.3px', fontWeight: '500' }],
+        'mono-sm': ['12px', { lineHeight: '16px', letterSpacing: '0px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '120ms',
+        'surface-enter': '240ms',
+        'surface-exit': '160ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@500;600;700&amp;family=Instrument+Sans:wght@400;500;600&amp;family=Source+Code+Pro:wght@500&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>.material-symbols-outlined { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }</style>
+</head>
+<body class="bg-light-surface text-light-on-surface font-body antialiased">
+  <div class="min-h-screen w-full max-w-[390px] mx-auto bg-light-surface pb-28 px-page-margin pt-6 flex flex-col gap-gutter-xl relative">
+    <!-- Top App Bar (Shared Shell) -->
+    <header class="flex items-center justify-between gap-gutter-md">
+      <a href="../13-profile/Profile.html" class="flex items-center gap-gutter-md">
+        <img src="https://lh3.googleusercontent.com/aida/ALJJyrABs6Jo0xd2mvGd2k0l8itTP8B6_ZSL_Lj-L6ejdaIZmRKH92HjQBwR1VNmmaOIMCdJtZobbvi-U4rPAvcfMxAa_mg12VMaa1_Y9V67AAc4cYulx4UGhIi1wq5Mn_6y1TlKajSSeZ5F8vNY5n_CbqHIwCe9-09Ej7OFbz-KB_ehN7056QPYvc4oTFE2ATyL6EKbWnwLSOMOK33psjNKfb8_IRsL_rk_YcUJHU-aE7GyJvzUs8x7_w" alt="Tafita Rasoanirina" class="w-11 h-11 rounded-full object-cover border-2 border-light-surface-container-lowest" data-stitch-original-src="ca1e538309eedbd8===../../images/avatar_tafita.jpg">
+        <div class="flex flex-col">
+          <span class="font-body text-body-sm text-light-on-surface-variant" data-design-text-token="body-sm">Tuesday, Dec 8</span>
+          <span class="font-title text-title-md text-light-on-surface" data-design-text-token="title-md">Bonjour Tafita</span>
+        </div>
+      </a>
+      <div class="flex items-center gap-gutter-sm">
+        <a href="../06-appointments/AppointmentList.html" data-component-id="button-icon" data-component-type="button" data-component-variant="icon" aria-label="Search appointments" class="inline-flex items-center justify-center w-11 h-11 rounded-full bg-light-surface-container-lowest text-light-on-surface">
+          <span class="material-symbols-outlined text-[20px]" aria-hidden="true">search</span>
+        </a>
+        <a href="../12-notifications/Notifications.html" data-component-id="button-icon" data-component-type="button" data-component-variant="icon" aria-label="Notifications" class="relative inline-flex items-center justify-center w-11 h-11 rounded-full bg-light-surface-container-lowest text-light-on-surface">
+          <span class="material-symbols-outlined text-[20px]" aria-hidden="true">notifications</span>
+          <span class="absolute top-2.5 right-3 w-2 h-2 rounded-full bg-light-primary"></span>
+        </a>
+      </div>
+    </header>
+
+    <!-- Daily Activity Summary Header + Quick Add -->
+    <section class="flex items-center justify-between gap-gutter-md">
+      <div class="flex flex-col gap-gutter-xs">
+        <div class="flex items-center gap-gutter-sm">
+          <span class="font-display text-display-lg-mobile text-light-on-surface tabular-nums" data-design-text-token="display-lg-mobile">6</span>
+          <span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-success-container text-on-success-container font-label text-label-md" data-design-text-token="label-md">
+            <span class="material-symbols-outlined text-[14px]" aria-hidden="true">offline_pin</span>
+            <span>Offline Ready</span>
+          </span>
+        </div>
+        <p class="font-body text-body-md text-light-on-surface-variant" data-design-text-token="body-md">Appointments today</p>
+      </div>
+      <a href="../07-create-appointment/CreateAppointment.html" data-component-id="button-icon-primary" data-component-type="button" data-component-variant="icon" aria-label="New appointment" class="inline-flex items-center justify-center w-12 h-12 rounded-full bg-light-primary text-light-on-primary shadow-sm transition-transform duration-state-change active:scale-95">
+        <span class="material-symbols-outlined text-[24px]" aria-hidden="true">add</span>
+      </a>
+    </section>
+
+    <!-- Daily KPI Trio (Total / Completed / Upcoming) -->
+    <section class="grid grid-cols-3 gap-gutter-sm">
+      <div class="rounded-xl bg-light-surface-container-lowest p-gutter-md flex flex-col gap-gutter-xs">
+        <span class="font-body text-body-sm text-light-on-surface-variant" data-design-text-token="body-sm">Total</span>
+        <span class="font-headline text-headline-md text-light-on-surface tabular-nums" data-design-text-token="headline-md">6</span>
+      </div>
+      <div class="rounded-xl bg-light-surface-container-lowest p-gutter-md flex flex-col gap-gutter-xs">
+        <span class="font-body text-body-sm text-light-on-surface-variant" data-design-text-token="body-sm">Completed</span>
+        <span class="font-headline text-headline-md text-success tabular-nums" data-design-text-token="headline-md">2</span>
+      </div>
+      <div class="rounded-xl bg-light-surface-container-lowest p-gutter-md flex flex-col gap-gutter-xs">
+        <span class="font-body text-body-sm text-light-on-surface-variant" data-design-text-token="body-sm">Upcoming</span>
+        <span class="font-headline text-headline-md text-light-primary tabular-nums" data-design-text-token="headline-md">4</span>
+      </div>
+    </section>
+
+    <!-- Next Appointment Highlighted (Ref 2 Blush Lavender Hero Card) -->
+    <section class="rounded-2xl bg-blush-lavender p-gutter-xl text-on-blush-lavender flex flex-col gap-gutter-lg">
+      <div class="flex items-center justify-between gap-gutter-sm">
+        <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-light-surface-container-lowest text-light-on-surface font-label text-label-md" data-design-text-token="label-md">
+          <span class="w-2 h-2 rounded-full bg-light-primary"></span>
+          <span>Next · In 15 min</span>
+        </span>
+        <img src="https://lh3.googleusercontent.com/aida/ALJJyrC28xau3vK78HXAnzZ35YaLuW5o5-YaUdC89_L-yo6MbsHNmkXaZebZ3HCwT2JSjKoc_TWg9zHIKV8P7HS-OymXDg3X9FwpvkN5mW7jtP0QB5ast_2TBwybtTBPuYxz63R7MvY-Jd7_hDAYFUFQyHvuxIoMSNnooZ05JYkYNelvuMXf290oyQZ4PLJ-LMX-0NIt_Y1exFA-7ll49f0riqxGDwz7eueE73PNujdgqZcdiQAX-056F9eonw" alt="Rabe Andriamanana" class="w-10 h-10 rounded-full object-cover border-2 border-light-surface-container-lowest" data-stitch-original-src="e3061c529096413d===../../images/avatar_patient_1.jpg">
+      </div>
+
+      <a href="../08-appointment-details/AppointmentDetails.html" class="flex flex-col gap-gutter-xs">
+        <span class="font-body text-body-sm text-light-on-surface-variant tabular-nums" data-design-text-token="body-sm">09:00 – 09:45 · Home visit</span>
+        <h2 class="font-headline text-headline-md text-on-blush-lavender" data-design-text-token="headline-md">Lumbar mobilization with Rabe A.</h2>
+      </a>
+
+      <div class="flex items-center justify-between gap-gutter-sm pt-1">
+        <a href="../11-location-map/LocationMap.html" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-full bg-light-surface-container-lowest text-light-on-surface font-label text-label-md">
+          <span class="material-symbols-outlined text-[16px] text-light-primary" aria-hidden="true">location_on</span>
+          <span data-design-text-token="label-md">Lot IVG 24, Analakely</span>
+        </a>
+        <a href="../08-appointment-details/AppointmentDetails.html" aria-label="Open next appointment" class="w-10 h-10 rounded-full bg-obsidian-surface text-on-obsidian-surface inline-flex items-center justify-center">
+          <span class="material-symbols-outlined text-[18px]" aria-hidden="true">arrow_forward</span>
+        </a>
+      </div>
+    </section>
+
+    <!-- Two Quick-Action Pastel Cards (Ref 1 Mint + Periwinkle) -->
+    <section class="grid grid-cols-2 gap-gutter-md">
+      <a href="../07-create-appointment/CreateAppointment.html" data-component-id="card-interactive-2" data-component-type="card" data-component-variant="interactive" class="rounded-xl bg-mint-accent p-gutter-lg text-on-mint-accent flex flex-col justify-between gap-gutter-lg transition-transform duration-state-change active:scale-95">
+        <div class="w-10 h-10 rounded-full bg-light-surface-container-lowest text-on-mint-accent inline-flex items-center justify-center">
+          <span class="material-symbols-outlined text-[20px]" aria-hidden="true">edit_calendar</span>
+        </div>
+        <div class="flex flex-col gap-gutter-xs">
+          <h3 class="font-title text-title-md text-on-mint-accent" data-design-text-token="title-md">New session</h3>
+          <p class="font-body text-body-sm text-on-mint-accent" data-design-text-token="body-sm">Book in seconds</p>
+        </div>
+        <div class="flex items-center justify-between">
+          <span class="font-label text-label-sm uppercase tracking-wider text-on-mint-accent" data-design-text-token="label-sm">QUICK ADD</span>
+          <span class="w-8 h-8 rounded-full bg-obsidian-surface text-on-obsidian-surface inline-flex items-center justify-center">
+            <span class="material-symbols-outlined text-[16px]" aria-hidden="true">arrow_forward</span>
+          </span>
+        </div>
+      </a>
+
+      <a href="../09-patients/Patients.html" data-component-id="card-interactive-periwinkle" data-component-type="card" data-component-variant="interactive" class="rounded-xl bg-periwinkle-accent p-gutter-lg text-on-periwinkle-accent flex flex-col justify-between gap-gutter-lg transition-transform duration-state-change active:scale-95">
+        <img src="https://lh3.googleusercontent.com/aida/ALJJyrDgL231rWe5Ax_elrmAcP_a9qdvq9M-jHnLh7Tay98zg_oLNlQznRImPPRKQTQUt6ma20hR0YNvORwscAAxisRC3GRIElGECKJPMvdcdvWsN4oS6yvT2ry2nQZ9VfC8-Wz6blvG4lJ9-8DFuf8g_98t7Fk-Q7jcalyWra3bUAxKP0N09P4rdkHVn3zTJgprkYksipXXAK0_HY__1UFmkV80JXAhv6YGOX29_fFt8USI9BrduaT9s_GtAg" alt="Hanta Rakoto" class="w-10 h-10 rounded-full object-cover border-2 border-light-surface-container-lowest" data-stitch-original-src="4887337af8759fb6===../../images/avatar_patient_2.jpg">
+        <div class="flex flex-col gap-gutter-xs">
+          <h3 class="font-title text-title-md text-on-periwinkle-accent" data-design-text-token="title-md">Hanta Rakoto</h3>
+          <p class="font-body text-body-sm text-on-periwinkle-accent" data-design-text-token="body-sm">10:30 · Shoulder</p>
+        </div>
+        <div class="flex items-center justify-between">
+          <span class="font-label text-label-sm uppercase tracking-wider text-on-periwinkle-accent" data-design-text-token="label-sm">REMINDER</span>
+          <span class="w-8 h-8 rounded-full bg-light-surface-container-lowest text-on-periwinkle-accent inline-flex items-center justify-center">
+            <span class="material-symbols-outlined text-[16px]" aria-hidden="true">notifications_active</span>
+          </span>
+        </div>
+      </a>
+    </section>
+
+    <!-- Today's Timeline Card -->
+    <section class="rounded-2xl bg-light-surface-container-lowest p-gutter-xl flex flex-col gap-gutter-lg">
+      <div class="flex items-center justify-between">
+        <h2 class="font-title text-title-lg text-light-on-surface" data-design-text-token="title-lg">Today&#39;s timeline</h2>
+        <a href="../06-appointments/AppointmentList.html" class="font-label text-label-md text-light-primary" data-design-text-token="label-md">See all</a>
+      </div>
+
+      <div class="flex flex-col gap-gutter-md">
+        <!-- Completed Item -->
+        <a href="../08-appointment-details/AppointmentDetails.html" class="rounded-md bg-light-surface-container-low p-gutter-md flex items-center justify-between gap-gutter-md">
+          <div class="flex items-center gap-gutter-md">
+            <span class="font-mono text-mono-sm text-light-on-surface-variant tabular-nums" data-design-text-token="mono-sm">08:00</span>
+            <img src="https://lh3.googleusercontent.com/aida/ALJJyrDXNgFmVKS4v0OSx63BgqLmxeL6BWJGAkdcScElbRFKYhXNmtVlJuxah7WsAo9RW80O7E5k2_0LGyQ70HsFt0ACZJyCJWxIYvO5JUq0Tqu3XxKXe4-cnr4JUb8zhG2EVuLlFE4JSdEO-WAti0WWXQnvI41FSky2ZoPLoNbayJBLgi7LuEdBEQTvO1Pb9ZMVRem_PeiCha8EgZ3pLU-WT_vSmsopLFiHjGyiBKKq0weWHvRnpem86MQan2w" alt="Miora Randria" class="w-9 h-9 rounded-full object-cover" data-stitch-original-src="b4d2917838db7fcd===../../images/avatar_patient_4.jpg">
+            <div class="flex flex-col">
+              <span class="font-title text-title-sm text-light-on-surface" data-design-text-token="title-sm">Miora Randria</span>
+              <span class="font-body text-body-sm text-light-on-surface-variant" data-design-text-token="body-sm">Ankle recovery · Clinic</span>
+            </div>
+          </div>
+          <span class="w-7 h-7 rounded-full bg-success-container text-on-success-container inline-flex items-center justify-center">
+            <span class="material-symbols-outlined text-[16px]" aria-hidden="true">check</span>
+          </span>
+        </a>
+
+        <!-- Upcoming Item -->
+        <a href="../08-appointment-details/AppointmentDetails.html" class="rounded-md bg-light-primary-container p-gutter-md flex items-center justify-between gap-gutter-md">
+          <div class="flex items-center gap-gutter-md">
+            <span class="font-mono text-mono-sm text-light-on-primary-container tabular-nums" data-design-text-token="mono-sm">09:00</span>
+            <img src="https://lh3.googleusercontent.com/aida/ALJJyrC28xau3vK78HXAnzZ35YaLuW5o5-YaUdC89_L-yo6MbsHNmkXaZebZ3HCwT2JSjKoc_TWg9zHIKV8P7HS-OymXDg3X9FwpvkN5mW7jtP0QB5ast_2TBwybtTBPuYxz63R7MvY-Jd7_hDAYFUFQyHvuxIoMSNnooZ05JYkYNelvuMXf290oyQZ4PLJ-LMX-0NIt_Y1exFA-7ll49f0riqxGDwz7eueE73PNujdgqZcdiQAX-056F9eonw" alt="Rabe Andriamanana" class="w-9 h-9 rounded-full object-cover" data-stitch-original-src="e3061c529096413d===../../images/avatar_patient_1.jpg">
+            <div class="flex flex-col">
+              <span class="font-title text-title-sm text-light-on-primary-container" data-design-text-token="title-sm">Rabe Andriamanana</span>
+              <span class="font-body text-body-sm text-light-on-primary-container" data-design-text-token="body-sm">Lumbar session · Home visit</span>
+            </div>
+          </div>
+          <span class="material-symbols-outlined text-light-primary text-[20px]" aria-hidden="true">chevron_right</span>
+        </a>
+
+        <!-- Upcoming Item 2 -->
+        <a href="../08-appointment-details/AppointmentDetails.html" class="rounded-md bg-light-surface-container-low p-gutter-md flex items-center justify-between gap-gutter-md">
+          <div class="flex items-center gap-gutter-md">
+            <span class="font-mono text-mono-sm text-light-on-surface-variant tabular-nums" data-design-text-token="mono-sm">10:30</span>
+            <img src="https://lh3.googleusercontent.com/aida/ALJJyrDgL231rWe5Ax_elrmAcP_a9qdvq9M-jHnLh7Tay98zg_oLNlQznRImPPRKQTQUt6ma20hR0YNvORwscAAxisRC3GRIElGECKJPMvdcdvWsN4oS6yvT2ry2nQZ9VfC8-Wz6blvG4lJ9-8DFuf8g_98t7Fk-Q7jcalyWra3bUAxKP0N09P4rdkHVn3zTJgprkYksipXXAK0_HY__1UFmkV80JXAhv6YGOX29_fFt8USI9BrduaT9s_GtAg" alt="Hanta Rakoto" class="w-9 h-9 rounded-full object-cover" data-stitch-original-src="4887337af8759fb6===../../images/avatar_patient_2.jpg">
+            <div class="flex flex-col">
+              <span class="font-title text-title-sm text-light-on-surface" data-design-text-token="title-sm">Hanta Rakoto</span>
+              <span class="font-body text-body-sm text-light-on-surface-variant" data-design-text-token="body-sm">Post-op shoulder · Ivandry</span>
+            </div>
+          </div>
+          <span class="material-symbols-outlined text-light-on-surface-variant text-[20px]" aria-hidden="true">chevron_right</span>
+        </a>
+      </div>
+    </section>
+
+    <!-- Floating Pill Bottom Navigation (5 Destinations) -->
+    <nav aria-label="Primary navigation" class="fixed bottom-4 left-1/2 -translate-x-1/2 w-[350px] z-30 rounded-full bg-light-surface-container-lowest px-2 py-2 shadow-lg border border-light-outline-variant">
+      <ul class="grid grid-cols-5 items-center">
+        <li>
+          <a href="../04-dashboard/Dashboard.html" aria-current="page" class="flex flex-col items-center justify-center gap-0.5 py-1.5 rounded-full bg-light-primary text-light-on-primary">
+            <span class="material-symbols-outlined text-[20px]" style="font-variation-settings: &#39;FILL&#39; 1;" aria-hidden="true">home</span>
+            <span class="font-label text-label-sm" data-design-text-token="label-sm">Home</span>
+          </a>
+        </li>
+        <li>
+          <a href="../05-calendar/Calendar.html" class="flex flex-col items-center justify-center gap-0.5 py-1.5 rounded-full text-light-on-surface-variant hover:text-light-on-surface">
+            <span class="material-symbols-outlined text-[20px]" aria-hidden="true">calendar_today</span>
+            <span class="font-label text-label-sm" data-design-text-token="label-sm">Calendar</span>
+          </a>
+        </li>
+        <li>
+          <a href="../09-patients/Patients.html" class="flex flex-col items-center justify-center gap-0.5 py-1.5 rounded-full text-light-on-surface-variant hover:text-light-on-surface">
+            <span class="material-symbols-outlined text-[20px]" aria-hidden="true">group</span>
+            <span class="font-label text-label-sm" data-design-text-token="label-sm">Patients</span>
+          </a>
+        </li>
+        <li>
+          <a href="../12-notifications/Notifications.html" class="flex flex-col items-center justify-center gap-0.5 py-1.5 rounded-full text-light-on-surface-variant hover:text-light-on-surface">
+            <span class="material-symbols-outlined text-[20px]" aria-hidden="true">notifications</span>
+            <span class="font-label text-label-sm" data-design-text-token="label-sm">Alerts</span>
+          </a>
+        </li>
+        <li>
+          <a href="../13-profile/Profile.html" class="flex flex-col items-center justify-center gap-0.5 py-1.5 rounded-full text-light-on-surface-variant hover:text-light-on-surface">
+            <span class="material-symbols-outlined text-[20px]" aria-hidden="true">person</span>
+            <span class="font-label text-label-sm" data-design-text-token="label-sm">Profile</span>
+          </a>
+        </li>
+      </ul>
+    </nav>
+  </div>
+
+
+</body></html>

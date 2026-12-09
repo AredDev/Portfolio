@@ -1,0 +1,275 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>DT — Empty &amp; Error States</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config" data-stitch-original-src="cc1750d56d8b3fd5===../../tailwind.config.js">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'mint-accent': '#9EE69E',
+        'on-mint-accent': '#143314',
+        'periwinkle-accent': '#9BA5FA',
+        'on-periwinkle-accent': '#121740',
+        'blush-lavender': '#F5E2F1',
+        'on-blush-lavender': '#1E1A24',
+        'lavender-tint': '#EDE3F9',
+        'on-lavender-tint': '#270256',
+        'obsidian-surface': '#1D1924',
+        'on-obsidian-surface': '#FFFFFF',
+        'obsidian-muted': '#342E3E',
+        'on-obsidian-muted': '#D5BBFF',
+        'success': '#1E8E4E',
+        'on-success': '#111111',
+        'success-container': '#DFF5E7',
+        'on-success-container': '#0E4A27',
+        'warning': '#B25E09',
+        'on-warning': '#FFFFFF',
+        'warning-container': '#FFF0DB',
+        'on-warning-container': '#5C2E00',
+        'light-primary': '#6D1ED4',
+        'light-on-primary': '#FFFFFF',
+        'light-primary-container': '#EDE3F9',
+        'light-on-primary-container': '#270058',
+        'light-secondary': '#543783',
+        'light-on-secondary': '#FFFFFF',
+        'light-secondary-container': '#E8DFEE',
+        'light-on-secondary-container': '#1E1A24',
+        'light-tertiary': '#662D00',
+        'light-on-tertiary': '#FFFFFF',
+        'light-tertiary-container': '#FFDBC8',
+        'light-on-tertiary-container': '#321200',
+        'light-error': '#BA1A1A',
+        'light-on-error': '#FFFFFF',
+        'light-error-container': '#FFDAD6',
+        'light-on-error-container': '#410002',
+        'light-background': '#F3F0EC',
+        'light-on-background': '#18181C',
+        'light-surface': '#F3F0EC',
+        'light-surface-dim': '#E5E0DA',
+        'light-surface-bright': '#FFFFFF',
+        'light-surface-container-lowest': '#FFFFFF',
+        'light-surface-container-low': '#F7F6F9',
+        'light-surface-container': '#EDEAE6',
+        'light-surface-container-high': '#E6E1DC',
+        'light-surface-container-highest': '#DDD7D1',
+        'light-on-surface': '#18181C',
+        'light-surface-variant': '#E9DEF4',
+        'light-on-surface-variant': '#5A5563',
+        'light-outline': '#8C8596',
+        'light-outline-variant': '#DDD7E2',
+        'light-inverse-surface': '#1D1924',
+        'light-inverse-on-surface': '#F7EEFC',
+        'light-inverse-primary': '#D5BBFF',
+        'dark-primary': '#D5BBFF',
+        'dark-on-primary': '#41008B',
+        'dark-primary-container': '#5200AA',
+        'dark-on-primary-container': '#ECDCFF',
+        'dark-secondary': '#BC9CF1',
+        'dark-on-secondary': '#270256',
+        'dark-secondary-container': '#3C1E6B',
+        'dark-on-secondary-container': '#ECDCFF',
+        'dark-tertiary': '#FFB68B',
+        'dark-on-tertiary': '#522300',
+        'dark-tertiary-container': '#753400',
+        'dark-on-tertiary-container': '#FFDBC8',
+        'dark-error': '#FFB4AB',
+        'dark-on-error': '#690005',
+        'dark-error-container': '#93000A',
+        'dark-on-error-container': '#FFDAD6',
+        'dark-background': '#15121B',
+        'dark-on-background': '#F3EFF8',
+        'dark-surface': '#15121B',
+        'dark-surface-dim': '#100C16',
+        'dark-surface-bright': '#342E3E',
+        'dark-surface-container-lowest': '#100C16',
+        'dark-surface-container-low': '#1D1924',
+        'dark-surface-container': '#241F2C',
+        'dark-surface-container-high': '#2E2837',
+        'dark-surface-container-highest': '#3A3344',
+        'dark-on-surface': '#F3EFF8',
+        'dark-surface-variant': '#4B4455',
+        'dark-on-surface-variant': '#CDC2D7',
+        'dark-outline': '#968DA0',
+        'dark-outline-variant': '#4B4455',
+        'dark-inverse-surface': '#F3EFF8',
+        'dark-inverse-on-surface': '#18181C',
+        'dark-inverse-primary': '#6D1ED4',
+      },
+      borderRadius: {
+        'sm': '8px',
+        'DEFAULT': '12px',
+        'md': '16px',
+        'lg': '20px',
+        'xl': '24px',
+        '2xl': '28px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '12px',
+        'gutter-lg': '16px',
+        'gutter-xl': '20px',
+        'section': '24px',
+        'page-margin': '20px',
+      },
+      fontFamily: {
+        'display': ['"Plus Jakarta Sans"', 'sans-serif'],
+        'headline': ['"Plus Jakarta Sans"', 'sans-serif'],
+        'title': ['"Plus Jakarta Sans"', 'sans-serif'],
+        'body': ['"Instrument Sans"', 'sans-serif'],
+        'label': ['"Instrument Sans"', 'sans-serif'],
+        'mono': ['"Source Code Pro"', 'monospace'],
+      },
+      fontSize: {
+        'display-lg': ['40px', { lineHeight: '46px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'display-lg-mobile': ['32px', { lineHeight: '38px', letterSpacing: '-0.4px', fontWeight: '700' }],
+        'headline-lg': ['28px', { lineHeight: '34px', letterSpacing: '-0.3px', fontWeight: '600' }],
+        'headline-md': ['24px', { lineHeight: '30px', letterSpacing: '-0.2px', fontWeight: '600' }],
+        'headline-sm': ['20px', { lineHeight: '26px', letterSpacing: '-0.1px', fontWeight: '600' }],
+        'title-lg': ['18px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '600' }],
+        'title-md': ['16px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '600' }],
+        'title-sm': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-lg': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.1px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0.1px', fontWeight: '600' }],
+        'label-md': ['12px', { lineHeight: '16px', letterSpacing: '0.2px', fontWeight: '600' }],
+        'label-sm': ['11px', { lineHeight: '14px', letterSpacing: '0.3px', fontWeight: '500' }],
+        'mono-sm': ['12px', { lineHeight: '16px', letterSpacing: '0px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '120ms',
+        'surface-enter': '240ms',
+        'surface-exit': '160ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@500;600;700&amp;family=Instrument+Sans:wght@400;500;600&amp;family=Source+Code+Pro:wght@500&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>.material-symbols-outlined { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }</style>
+</head>
+<body class="bg-light-surface text-light-on-surface font-body antialiased">
+  <div class="min-h-screen w-full max-w-[390px] mx-auto bg-light-surface pb-10 px-page-margin pt-6 flex flex-col gap-gutter-xl">
+    <!-- Contextual Header -->
+    <header class="flex items-center justify-between gap-gutter-md">
+      <a href="../14-settings/Settings.html" aria-label="Back to settings" class="inline-flex items-center justify-center w-11 h-11 rounded-full bg-light-surface-container-lowest text-light-on-surface">
+        <span class="material-symbols-outlined text-[20px]" aria-hidden="true">chevron_left</span>
+      </a>
+      <h1 class="font-headline text-headline-sm text-light-on-surface" data-design-text-token="headline-sm">System States</h1>
+      <span class="w-11"></span>
+    </header>
+
+    <!-- Interactive State Selector -->
+    <div class="flex flex-wrap gap-gutter-xs" role="tablist" aria-label="State preview">
+      <button type="button" data-state="empty-appt" class="st-btn px-3 py-1.5 rounded-full bg-light-primary text-light-on-primary font-label text-label-sm">No Appointments</button>
+      <button type="button" data-state="empty-patients" class="st-btn px-3 py-1.5 rounded-full bg-light-surface-container-lowest text-light-on-surface font-label text-label-sm">No Patients</button>
+      <button type="button" data-state="empty-notif" class="st-btn px-3 py-1.5 rounded-full bg-light-surface-container-lowest text-light-on-surface font-label text-label-sm">No Alerts</button>
+      <button type="button" data-state="offline" class="st-btn px-3 py-1.5 rounded-full bg-light-surface-container-lowest text-light-on-surface font-label text-label-sm">Offline</button>
+      <button type="button" data-state="error" class="st-btn px-3 py-1.5 rounded-full bg-light-surface-container-lowest text-light-on-surface font-label text-label-sm">Form Error</button>
+      <button type="button" data-state="success" class="st-btn px-3 py-1.5 rounded-full bg-light-surface-container-lowest text-light-on-surface font-label text-label-sm">Success</button>
+      <button type="button" data-state="loading" class="st-btn px-3 py-1.5 rounded-full bg-light-surface-container-lowest text-light-on-surface font-label text-label-sm">Loading</button>
+    </div>
+
+    <!-- Active State Stage -->
+    <main class="flex flex-col gap-gutter-lg my-auto">
+      <!-- No Appointments -->
+      <section id="state-empty-appt" class="state-panel rounded-2xl bg-light-surface-container-lowest p-gutter-xl flex flex-col items-center text-center gap-gutter-md">
+        <div class="w-16 h-16 rounded-full bg-light-primary-container text-light-on-primary-container flex items-center justify-center">
+          <span class="material-symbols-outlined text-[32px]" aria-hidden="true">event_available</span>
+        </div>
+        <h2 class="font-headline text-headline-sm text-light-on-surface" data-design-text-token="headline-sm">No appointments today</h2>
+        <p class="font-body text-body-md text-light-on-surface-variant text-pretty" data-design-text-token="body-md">Your schedule is clear. Enjoy the quiet time or add a new patient session.</p>
+        <a href="../07-create-appointment/CreateAppointment.html" class="px-6 py-3 rounded-full bg-light-primary text-light-on-primary font-label text-label-md">Add appointment</a>
+      </section>
+
+      <!-- No Patients -->
+      <section id="state-empty-patients" class="state-panel hidden rounded-2xl bg-light-surface-container-lowest p-gutter-xl flex flex-col items-center text-center gap-gutter-md">
+        <div class="w-16 h-16 rounded-full bg-lavender-tint text-on-lavender-tint flex items-center justify-center">
+          <span class="material-symbols-outlined text-[32px]" aria-hidden="true">group_add</span>
+        </div>
+        <h2 class="font-headline text-headline-sm text-light-on-surface" data-design-text-token="headline-sm">No patients yet</h2>
+        <p class="font-body text-body-md text-light-on-surface-variant text-pretty" data-design-text-token="body-md">Add your first patient profile to keep contact details and clinical notes offline.</p>
+        <a href="../07-create-appointment/CreateAppointment.html" class="px-6 py-3 rounded-full bg-light-primary text-light-on-primary font-label text-label-md">Add patient</a>
+      </section>
+
+      <!-- No Notifications -->
+      <section id="state-empty-notif" class="state-panel hidden rounded-2xl bg-light-surface-container-lowest p-gutter-xl flex flex-col items-center text-center gap-gutter-md">
+        <div class="w-16 h-16 rounded-full bg-light-surface-container-low text-light-on-surface-variant flex items-center justify-center">
+          <span class="material-symbols-outlined text-[32px]" aria-hidden="true">notifications_off</span>
+        </div>
+        <h2 class="font-headline text-headline-sm text-light-on-surface" data-design-text-token="headline-sm">All caught up</h2>
+        <p class="font-body text-body-md text-light-on-surface-variant text-pretty" data-design-text-token="body-md">No upcoming reminders or schedule changes right now.</p>
+      </section>
+
+      <!-- No Internet / Offline -->
+      <section id="state-offline" class="state-panel hidden rounded-2xl bg-obsidian-surface text-on-obsidian-surface p-gutter-xl flex flex-col items-center text-center gap-gutter-md">
+        <div class="w-16 h-16 rounded-full bg-obsidian-muted text-on-obsidian-muted flex items-center justify-center">
+          <span class="material-symbols-outlined text-[32px]" aria-hidden="true">wifi_off</span>
+        </div>
+        <h2 class="font-headline text-headline-sm text-on-obsidian-surface" data-design-text-token="headline-sm">Working offline</h2>
+        <p class="font-body text-body-md text-on-obsidian-muted text-pretty" data-design-text-token="body-md">No internet connection detected. All appointments, notes, and saved addresses remain available locally.</p>
+      </section>
+
+      <!-- Failed Validation -->
+      <section id="state-error" class="state-panel hidden rounded-2xl bg-light-error-container text-light-on-error-container p-gutter-xl flex flex-col items-center text-center gap-gutter-md">
+        <span class="material-symbols-outlined text-[36px]" aria-hidden="true">error</span>
+        <h2 class="font-headline text-headline-sm" data-design-text-token="headline-sm">Missing required fields</h2>
+        <p class="font-body text-body-md text-pretty" data-design-text-token="body-md">Please provide a patient name, date, and start time before saving this appointment.</p>
+      </section>
+
+      <!-- Success -->
+      <section id="state-success" class="state-panel hidden rounded-2xl bg-success-container text-on-success-container p-gutter-xl flex flex-col items-center text-center gap-gutter-md">
+        <span class="material-symbols-outlined text-[36px]" aria-hidden="true">check_circle</span>
+        <h2 class="font-headline text-headline-sm" data-design-text-token="headline-sm">Appointment saved</h2>
+        <p class="font-body text-body-md text-pretty" data-design-text-token="body-md">Your session has been stored locally and smart reminders are scheduled.</p>
+      </section>
+
+      <!-- Loading Skeleton -->
+      <section id="state-loading" class="state-panel hidden rounded-2xl bg-light-surface-container-lowest p-gutter-xl flex flex-col gap-gutter-md">
+        <div class="h-5 w-40 rounded-full bg-light-surface-container"></div>
+        <div class="h-16 w-full rounded-xl bg-light-surface-container-low"></div>
+        <div class="h-16 w-full rounded-xl bg-light-surface-container-low"></div>
+      </section>
+    </main>
+  </div>
+
+  <script>
+    (function () {
+      var btns = document.querySelectorAll('.st-btn');
+      var panels = document.querySelectorAll('.state-panel');
+      btns.forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          var target = 'state-' + btn.getAttribute('data-state');
+          btns.forEach(function (b) {
+            b.className = b === btn
+              ? 'st-btn px-3 py-1.5 rounded-full bg-light-primary text-light-on-primary font-label text-label-sm'
+              : 'st-btn px-3 py-1.5 rounded-full bg-light-surface-container-lowest text-light-on-surface font-label text-label-sm';
+          });
+          panels.forEach(function (p) {
+            p.classList.toggle('hidden', p.id !== target);
+          });
+        });
+      });
+    })();
+  </script>
+
+
+</body></html>
