@@ -1,11 +1,11 @@
-# DT – Dera & Tafita
+# DT
 ## Application Mobile de Gestion de Kinésithérapie (Offline-First)
 
 ---
 
 ## 1. Présentation générale
 
-**DT (Dera & Tafita)** est une application mobile professionnelle conçue sur mesure pour **Tafita**, kinésithérapeute à Antananarivo.  
+**DT** est une application mobile professionnelle conçue sur mesure pour un cabinet de kinésithérapie à Antananarivo.  
 Elle permet d'organiser son activité quotidienne (visites à domicile et séances au cabinet) avec une approche **100 % Offline-First** : l'application fonctionne intégralement **sans connexion Internet**, puis synchronise ses données vers le cloud dès qu'une connexion est disponible.
 
 ---
